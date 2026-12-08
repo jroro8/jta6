@@ -122,6 +122,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .menu button{background:#1c0f33d9;color:#fff;border:2px solid #ffffff44;border-radius:12px;padding:8px 12px;min-height:44px;font-weight:600;font-size:15px;pointer-events:auto}
 #map{position:absolute;right:12px;top:12px;width:150px;height:150px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 0 #1c0f33}
 #prompt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#fff;color:var(--deep);font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 4px 0 #1c0f33;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#qHud{position:absolute;left:12px;top:150px;width:250px;background:#ffd35a;color:#1c0f33;border-radius:14px;padding:8px 12px;box-shadow:0 4px 0 #1c0f33;font-size:14px;line-height:1.3}
+#qHud b{display:block;font-size:13px;opacity:.8}
+@media(max-width:600px){#qHud{top:128px;width:190px;font-size:12px}}
 #subHud{position:absolute;right:12px;top:176px;width:250px;background:#fff8ec;color:#1c0f33;border-radius:16px;padding:10px 12px;box-shadow:0 5px 0 #1c0f33;font-size:14px}
 #subHud .sh{display:flex;justify-content:space-between;font-weight:800;font-size:16px;color:#2f7d3a;margin-bottom:4px}
 #subHud ul{list-style:none;margin:0;padding:0}#subHud li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;line-height:1.25}
@@ -153,6 +156,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .lab.boss{background:#6a4c93;color:#fff;box-shadow:0 3px 0 #1c0f33}
 .lab.villain.say{font-size:17px;max-width:280px;background:#fff;color:#d8263b;border:3px solid #d8263b}
 .lab.villain{background:#d8263b;color:#fff;box-shadow:0 3px 0 #1c0f33}
+.lab.door{background:#ffd35a;color:#1c0f33;font-size:12px}
+.lab.quest{background:#ffd35a;color:#1c0f33;font-size:14px;box-shadow:0 3px 0 #1c0f33;white-space:normal;width:max-content;max-width:220px;text-align:center}
 .lab.npc{background:#14b8c4;color:#0b2a30}
 .lab.say{background:#fff;color:#1c0f33;white-space:normal;width:max-content;max-width:230px;text-align:center;box-shadow:0 3px 0 #1c0f33;font-size:14px}
 #touch{position:fixed;inset:auto 0 0 0;z-index:6;display:flex;justify-content:space-between;padding:0 14px 18px;pointer-events:none}
@@ -163,11 +168,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <div id="hud" hidden>
  <div class="tl">
-  <div class="chip"><img src="logo-sm.webp" alt="JTA6" style="height:40px;width:auto;vertical-align:middle"> <span id="cash">$0</span><div id="mph">0 mph</div></div>
+  <div class="chip"><img src="logo-sm.webp" alt="JTA6" style="height:40px;width:auto;vertical-align:middle"> <span id="cash">$0</span><div id="who" style="font-size:13px;font-weight:600"></div><div id="mph">0 mph</div></div>
   <div class="menu"><button id="bMis">Missions</button><button id="bGuide">Field guide</button><button id="bShop">Garage</button><button id="bRide">Skateboard</button><button id="bSnd">Sound on</button></div>
  </div>
  <canvas id="map" width="300" height="300"></canvas>
  <div id="prompt" hidden></div>
+ <div id="qHud" hidden><b id="qT"></b><span id="qD"></span></div>
  <div id="subHud" hidden><div class="sh"><b>Pub sub run</b><span id="subT"></span></div><ul id="subList"></ul></div>
  <div id="toast" hidden></div>
  <div id="phone" title="Tap to put the phone away"><div class="notch"></div><div class="sb"><span id="pTime">9:41</span><span>5G<span class="bat"></span></span></div><div class="hd"><div class="av" id="pAv">M</div><b id="pFrom"></b></div><div class="th" id="pThread"></div></div>
@@ -194,7 +200,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #result .earn{font:400 56px/1 Anton,Impact,sans-serif;color:#2f9b5c}
 #result li.new{color:#7a1f6b;font-weight:800}
 </style>
-<div class="panel" id="pMis" hidden><div class="card"><h2>Missions</h2><ul id="misList"></ul><div class="row"><button class="btn" data-close>Back to driving</button></div></div></div>
+<div class="panel" id="pPlayers" hidden style="z-index:45"><div class="card"><h2>Who's playing?</h2>
+<p style="margin:0">Each player gets their own saved game: missions, cash, field guide, garage, everything.</p>
+<ul id="plList"></ul>
+<label for="plName" style="font-weight:800">New player name</label>
+<div class="row" style="justify-content:flex-start;margin-top:6px"><input id="plName" maxlength="16" placeholder="Like Jude" autocomplete="off" style="flex:1;min-width:0;font:16px Rubik,sans-serif;padding:10px 12px;min-height:46px;border:2px solid #1c0f33;border-radius:12px;user-select:text;-webkit-user-select:text;touch-action:auto"><button class="btn" id="plGo">Start new game</button></div>
+<p id="plMsg" style="color:#d8263b;font-weight:600;min-height:1.2em;margin:8px 0 0"></p>
+<div id="syncBox" hidden style="margin-top:14px;padding:12px;border-radius:14px;background:#e9f8fa;border:2px solid #14b8c4">
+<b>Play on any device</b><div id="syncSt" style="font-size:14px;margin:4px 0 8px"></div>
+<div class="row" id="syncRow" style="justify-content:flex-start;margin:0"><input id="famCode" type="password" maxlength="40" placeholder="Family code" autocomplete="off" style="flex:1;min-width:0;font:16px Rubik,sans-serif;padding:10px 12px;min-height:46px;border:2px solid #1c0f33;border-radius:12px;user-select:text;-webkit-user-select:text;touch-action:auto"><button class="btn" id="famGo">Connect</button></div></div>
+<div class="row"><button class="btn alt" id="plClose">Back</button></div></div></div>
+<div class="panel" id="pMis" hidden><div class="card"><h2 id="misH">Missions</h2><ul id="misList"></ul><div class="row"><button class="btn" data-close>Back to driving</button></div></div></div>
 <div class="panel" id="pGuide" hidden><div class="card"><h2>Jude's field guide</h2><div id="gCount"></div><ul id="guideList"></ul><div class="row"><button class="btn" data-close>Back to driving</button></div></div></div>
 <div class="panel" id="pShop" hidden><div class="card"><h2>Jude's garage</h2><div>Spend your mission cash on cart upgrades.</div><ul id="shopList"></ul><div class="row"><button class="btn" data-close>Back to driving</button></div></div></div>
 <style>
@@ -206,6 +222,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #teaser p{font:400 clamp(28px,6vw,60px)/1 Anton,Impact,sans-serif;margin:8px 0 0;color:#14b8c4;letter-spacing:.04em}
 </style>
 <div id="teaser" aria-live="polite"><div><img src="logo.webp" alt=""><h2>Expansion Pack</h2><p>Coming...</p></div></div>
+<div class="panel" id="pQuest" hidden><div class="card"><h2 id="pqT"></h2><p id="pqB" style="font-size:18px"></p><p id="pqR" style="font-weight:800;color:#2f9b5c"></p><div class="row"><button class="btn" id="pqGo">On it!</button></div></div></div>
 <div class="panel" id="pSubs" hidden><div class="card"><h2>Pub sub run</h2>
 <p>Mom ordered Pub subs for the whole crew. Jude's job: deliver them before they get soggy.</p>
 <p><b>How it works:</b> drive (or skate) up to each person on the list. Get close and the sub gets handed over automatically. You have <b>2 minutes 40 seconds</b>. A checklist stays on screen so you remember who still needs theirs, and green circles on the map show where they are. Every delivery is $6, and getting all of them is a $10 bonus.</p>
@@ -236,9 +253,32 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- save state ---------- */
 const fresh=()=>({cash:0,done:{},guide:{},teeth:[],owned:{},crew:{},won:0});
 let S=fresh();
-try{const d=JSON.parse(localStorage.getItem('jta6')||'null');if(d)S=Object.assign(fresh(),d)}catch(e){}
-const save=()=>{try{localStorage.setItem('jta6',JSON.stringify(S))}catch(e){}};
-if(S.cash||Object.keys(S.done).length){$('#startBtn').textContent='Continue';$('#newBtn').hidden=false}
+/* saved games: one save per player name, kept in this browser */
+const PKEY='jta6_players';let PL={names:[],last:null};
+try{PL=Object.assign(PL,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}
+try{const old=localStorage.getItem('jta6');if(old&&!PL.names.length){PL.names=['Jude'];PL.last='Jude';localStorage.setItem('jta6:Jude',old);localStorage.setItem(PKEY,JSON.stringify(PL))}if(old)localStorage.removeItem('jta6')}catch(e){}
+let player=null;
+const loadP=n=>{let d=null;try{d=JSON.parse(localStorage.getItem('jta6:'+n)||'null')}catch(e){}return Object.assign(fresh(),d||{})};
+const savePL=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PL))}catch(e){}};
+const save=()=>{if(!player)return;S._t=Date.now();try{localStorage.setItem('jta6:'+player,JSON.stringify(S))}catch(e){}if(!PL.names.includes(player))PL.names.push(player);PL.last=player;savePL();cloudPush(player,S)};
+/* cloud saves: Neon database behind /api/saves on the Vercel site */
+const CL={code:null,on:false,api:false,setup:true,timer:{}};
+try{CL.code=localStorage.getItem('jta6_code')}catch(e){}
+function api(method,name,body){return fetch('/api/saves'+(name?'?name='+encodeURIComponent(name):''),{method,headers:{'x-family-code':CL.code||'','content-type':'application/json'},body:body?JSON.stringify(body):undefined})}
+function cloudPush(n,data){if(!CL.on)return;clearTimeout(CL.timer[n]);const copy=JSON.parse(JSON.stringify(data));CL.timer[n]=setTimeout(()=>{api('PUT',n,copy).catch(()=>{})},1200)}
+async function cloudSync(){let r;try{r=await api('GET')}catch(e){CL.api=false;CL.on=false;return 0}
+ const ct=r.headers.get('content-type')||'';CL.api=(r.status===401||r.status===503||(r.ok&&ct.includes('json')));CL.setup=r.status!==503;
+ if(!r.ok||!ct.includes('json')){CL.on=false;return r.status}
+ let j;try{j=await r.json()}catch(e){CL.on=false;return 0}
+ CL.on=true;const rows=j.saves||[];
+ for(const row of rows){const n=String(row.name),rt=Number(row.t)||0,loc=loadP(n);if(!PL.names.includes(n))PL.names.push(n);
+  if(!loc._t||rt>loc._t){try{const d=Object.assign({},row.data,{_t:rt});localStorage.setItem('jta6:'+n,JSON.stringify(d))}catch(e){}}
+  else if(loc._t>rt)cloudPush(n,loc)}
+ for(const n of PL.names)if(!rows.some(x=>x.name===n))cloudPush(n,loadP(n));
+ savePL();titleBtns();return 200}
+function titleBtns(){const ok=PL.last&&PL.names.includes(PL.last);$('#startBtn').textContent=ok?`Continue as ${PL.last}`:'Start game';$('#newBtn').hidden=!PL.names.length;$('#newBtn').textContent='Switch player or new game'}
+titleBtns();
+cloudSync().then(()=>{if(!$('#pPlayers').hidden)openPlayers()});
 
 /* ---------- three setup ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -283,6 +323,12 @@ box(10,.06,400,road,-55,.52,0);
 box(8,.06,101,'#d8a982',-100,.52,14.5);
 for(let x=-195;x<100;x+=8){if(x>-32&&x<12)continue;box(3,.07,.35,'#ffd35a',x,.53,0)}
 for(let z=-195;z<200;z+=8){box(.35,.07,3,'#ffd35a',40,.53,z);box(.35,.07,3,'#ffd35a',-55,.53,z)}
+/* side streets between the buildings */
+const RDS=[[-196,-110,-60,-110],[-196,95,-60,95],[-160,-196,-160,196],[-118,-196,-118,196],[10,-130,100,-130],[10,120,100,120],[45,-30,100,-30],[-196,-160,-60,-160],[-196,160,-60,160]];
+const RW=9;
+for(const [x1,z1,x2,z2] of RDS){const h=z1===z2,len=h?x2-x1:z2-z1;box(h?len:RW,.06,h?RW:len,road,(x1+x2)/2,.515,(z1+z2)/2);
+ for(let t=4;t<len;t+=8)if(h)box(3,.07,.3,'#ffffff',x1+t,.525,z1);else box(.3,.07,3,'#ffffff',x1,.525,z1+t)}
+const onRDS=(x,z,pad)=>RDS.some(([x1,z1,x2,z2])=>z1===z2?(Math.abs(z-z1)<RW/2+pad&&x>x1-pad&&x<x2+pad):(Math.abs(x-x1)<RW/2+pad&&z>z1-pad&&z<z2+pad));
 
 /* Bridge of Lions */
 box(44,1,9,'#ddd4c2',-10,0,0);
@@ -352,6 +398,15 @@ box(18,6,11,'#f1efe6',24,3.5,42);box(19,.6,12,'#14b8c4',24,6.8,42);box(14,1.2,.6
 for(const x of[19,24,29])box(3.4,3,.2,'#bfe6ff',x,2.3,36.4);
 addOb(24,42,9,5.5);
 
+/* Road to other worlds: coming soon */
+box(22,1,140,'#a3c97a',40,0,-270);box(10,.06,140,road,40,.52,-270);for(let z=-330;z<-200;z+=8)box(.35,.07,3,'#ffd35a',40,.53,z);
+for(let i=-2;i<=2;i++){const b=box(1.8,.9,.5,i%2?'#ffffff':'#ff7a1a',40+i*1.9,1.2,-189);cyl(.08,.08,1,'#ddd',40+i*1.9,.6,-189,null,6)}
+cyl(.12,.12,6,'#666666',34,3.5,-186,null,6);cyl(.12,.12,6,'#666666',46,3.5,-186,null,6);
+{const c2=document.createElement('canvas');c2.width=512;c2.height=256;const x=c2.getContext('2d');x.fillStyle='#1f6b3a';x.fillRect(0,0,512,256);x.strokeStyle='#fff';x.lineWidth=8;x.strokeRect(10,10,492,236);x.fillStyle='#fff';x.textAlign='center';
+ x.font='800 54px Rubik,sans-serif';x.fillText('COMING SOON...',256,95);x.font='700 46px Rubik,sans-serif';x.fillText('New Smyrna Beach',256,165);x.font='700 40px Rubik,sans-serif';x.fillText('road ↓',256,220);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(12,6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c2),side:THREE.DoubleSide}));sg.position.set(40,7.5,-186);scene.add(sg)}
+addOb(40,-189,6,.6);
+
 /* Skate park */
 box(30,.08,20,'#cfcfd4',70,.55,28);
 const rmp=(x,z,ry)=>{const m=box(7,.4,6,'#a9a9b2',x,1.4,z);m.rotation.z=.35;m.rotation.y=ry};
@@ -362,9 +417,9 @@ box(10,.18,.18,'#ffd35a',66,1.5,35);for(const x of[62,70])cyl(.08,.08,1,'#555',x
 /* houses */
 const walls=['#f4e3c1','#f7d6cf','#e3f0e1','#fde6a2','#f2c6a0','#dde8f3','#ffffff','#c8ebe6'];
 const roofs=['#c0533a','#b04a32','#d46a42'];
-function house(x,z,w,d,h){box(w,h,d,pick(walls),x,h/2+.5,z);const s=Math.max(w,d);const r=new THREE.Mesh(new THREE.ConeGeometry(s*.78,h*.4+1.4,4),mat(pick(roofs)));r.rotation.y=Math.PI/4;r.scale.set(w/s,1,d/s);add(r,x,h+.5+(h*.4+1.4)/2,z);addOb(x,z,w/2,d/2)}
+function house(x,z,w,d,h){if(onRDS(x,z,Math.max(w,d)/2+1))return;box(w,h,d,pick(walls),x,h/2+.5,z);const s=Math.max(w,d);const r=new THREE.Mesh(new THREE.ConeGeometry(s*.78,h*.4+1.4,4),mat(pick(roofs)));r.rotation.y=Math.PI/4;r.scale.set(w/s,1,d/s);add(r,x,h+.5+(h*.4+1.4)/2,z);addOb(x,z,w/2,d/2)}
 const leafG=new THREE.BoxGeometry(4.6,.15,1.1);
-const onRoad=(x,z)=>(Math.abs(z)<8&&x<103)||Math.abs(x+55)<8||Math.abs(x-40)<8||(Math.abs(z-60)<7&&x>36&&x<103)||(Math.abs(x+100)<7&&z>-38&&z<67);
+const onRoad=(x,z)=>onRDS(x,z,3)||(Math.abs(z)<8&&x<103)||Math.abs(x+55)<8||Math.abs(x-40)<8||(Math.abs(z-60)<7&&x>36&&x<103)||(Math.abs(x+100)<7&&z>-38&&z<67);
 function palm(x,z,h){if(onRoad(x,z))return;h=h||7+rnd()*4;const g=new THREE.Group();const t=cyl(.32,.5,h,'#8a6a48',0,h/2,0,g,7);for(let i=0;i<6;i++){const l=new THREE.Mesh(leafG,mat(i%2?'#2f8f4e':'#3aa45a'));const a=i/6*Math.PI*2;l.position.set(Math.cos(a)*2,h-.4,Math.sin(a)*2);l.rotation.y=-a;l.rotation.z=-.45;g.add(l)}g.position.set(x,.5,z);g.rotation.z=(rnd()-.5)*.15;scene.add(g)}
 const inR=(x,z,a,b,c,d)=>x>a&&x<b&&z>c&&z<d;
 for(let x=-185;x<=-40;x+=17)for(let z=-185;z<=185;z+=17){
@@ -428,12 +483,12 @@ function person(o){const g=new THREE.Group(),s=o.scale||1,lc=o.dress?o.skin:(o.l
  const aL=new THREE.Group();aL.position.set(-.58,2.1,0);g.add(aL);box(.24,1,.24,o.skin,0,-.45,0,aL);
  const aR=new THREE.Group();aR.position.set(.58,2.1,0);g.add(aR);box(.24,1,.24,o.skin,0,-.45,0,aR);
  sph(.42,o.skin,0,2.6,0,g);box(.88,.3,.88,o.hair,0,2.95,-.02,g);
- if(o.long)box(.88,.95,.26,o.hair,0,2.55,-.4,g);
+ if(o.long)box(.88,.95,.26,o.hair,0,2.55,-.4,g);else box(.86,.42,.2,o.hair,0,2.72,-.36,g);
  for(const x of[-.15,.15])box(.09,.09,.05,o.eyes||'#3b2a1a',x,2.66,.41,g);
  if(o.chains)for(const k of[0,1]){const ch=new THREE.Mesh(new THREE.TorusGeometry(.3+k*.07,.05,6,16),mat('#ffd35a'));ch.rotation.x=1.25;add(ch,0,2.12-k*.12,.1+k*.04,g)}
  if(o.cap){box(.92,.22,.92,o.cap,0,3.08,0,g);box(.7,.08,.5,o.cap,0,2.98,.62,g)}
  g.scale.set(s,s,s);g.userData.aL=aL;g.userData.aR=aR;return g}
-function setLukeVis(v){if(luke)luke.visible=v;if(lukeS)lukeS.visible=v}
+function setLukeVis(v){if(luke)luke.visible=v;if(lukeS)lukeS.visible=v;if(typeof lukeW!=='undefined'&&lukeW)lukeW.visible=v&&P.veh==='walk'}
 let lukeS=null;
 function buildCart(){while(cart.children.length)cart.remove(cart.children[0]);
  const g=S.owned.gators,body=g?'#fa4616':'#f6f6f0',roof=g?'#0021a5':'#ffffff';
@@ -466,6 +521,9 @@ function buildSkate(){while(skate.children.length)skate.remove(skate.children[0]
  j.userData.aL.rotation.z=-.9;j.userData.aR.rotation.z=.9;
  lukeS=new THREE.Group();lukeS.position.set(0,.6,1.05);lukeS.scale.set(.6,.6,.6);skate.add(lukeS);buildLuke(lukeS,.75,!!S.owned.shades);lukeS.visible=!lukeLoose}
 buildSkate();
+const walkG=new THREE.Group();walkG.visible=false;scene.add(walkG);
+const judeW=person({shirt:'#14b8c4',hair:'#f2d16b',skin:'#f1c7a4',eyes:'#2f7fe0',legs:'#1c0f33'});judeW.scale.setScalar(1.15);walkG.add(judeW);
+const lukeW=new THREE.Group();buildLuke(lukeW,.75,false);lukeW.scale.setScalar(.8);lukeW.visible=false;scene.add(lukeW);const lw={x:0,z:0};
 
 /* labels */
 const labels=[];
@@ -522,7 +580,7 @@ const GUIDE=[
  ['pelican','Brown pelican','Dives beak-first to scoop up fish. A regular at the pier.','Drive to the end of the pier'],
  ['citrus','Betta fish (Citrus)','Jude\'s own fish. He is a red, pink and teal betta with big flowing fins. Bettas can gulp air from the surface thanks to a special "labyrinth" organ, and males build bubble nests.','Riding along in his bowl on the back of the golf cart'],
  ['meg','Megalodon tooth','Fossil teeth from a giant prehistoric shark turn up in Florida.','Find all 5 shark teeth on the beach']];
-const SHOP=[{id:'shades',n:"Luke's sunglasses",d:'Cool dog, cooler shades.',c:20},{id:'board',n:'Surfboard rack',d:'Board on the roof at all times.',c:30},{id:'gators',n:'Gators paint job',d:'Orange and blue. Chomp chomp.',c:40},{id:'turbo',n:'Turbo motor',d:'Way faster golf cart.',c:75}];
+const SHOP=[{id:'walk',n:'Walking mode',d:'Hop out and walk anywhere. Luke tags along on foot. Unlocks a Walk option on the Ride button.',c:15},{id:'shades',n:"Luke's sunglasses",d:'Cool dog, cooler shades.',c:20},{id:'board',n:'Surfboard rack',d:'Board on the roof at all times.',c:30},{id:'gators',n:'Gators paint job',d:'Orange and blue. Chomp chomp.',c:40},{id:'turbo',n:'Turbo motor',d:'Way faster golf cart.',c:75}];
 const TEXTS=[
  ['Mom','Sunscreen. I mean it.'],['Mom',"Tacos for dinner. Don't be late."],['Mom','Did you feed Luke?'],['Mom','Proud of you, Dude.'],
  ['Mom','Text me back please. A thumbs up counts.'],['Mom','Your room. That is the whole text.'],['Mom','Who ate the last slice of Hawaiian pizza?'],
@@ -542,7 +600,7 @@ const TEXTS=[
  ['Margaux','Marvel > DC. Fight me.'],['Margaux','X-Men marathon tonight. You can come if you are quiet.'],['Margaux','Magneto has a point sometimes. Do not tell Dad.'],
  ['Margaux','Galactus eats planets. Luke eats tacos. Same energy.'],['Margaux','The Fantastic Four live in the Baxter Building. We live in a house with 9 surfboards.'],
  ['Margaux','If Wolverine had Luke he would finally learn patience.'],['Margaux','Franklin Richards is the most powerful kid in Marvel. Deep cut. You\'re welcome.'],
- ['Principal Garmen','Reminder: AR goals are due Friday.'],['Principal Garmen','Jude, golf carts are not a car line vehicle. We have discussed this.'],['Principal Garmen','Your library book is overdue. The shark one.'],['Principal Garmen','Please remind your dog that he is not enrolled at R.B. Hunt.'],['Principal Garmen','Spirit day tomorrow! Wear your R.B. Hunt shirt.'],['Principal Garmen','Jude, your dog was in the car line again.'],['Mom','Principal Garmen called. Something about a golf cart?'],['Margaux','Ok but DC has Batman. Point DC.'],['Margaux','Movie night pick is mine. It is a Marvel one.'],
+ ['Mom','Principal Garmen called. Something about a golf cart?'],['Margaux','Ok but DC has Batman. Point DC.'],['Margaux','Movie night pick is mine. It is a Marvel one.'],
  ['Margaux','If you were a superhero you would be Snack Man.'],['Margaux',"you took my charger didn't you"],
  ['Clay','Robot update: it can wave now. Mostly.'],['Clay','Robotics build Thursday? I brought extra gears.'],
  ['Graham','Hoops later? Bring Luke for moral support.'],['Graham','Pier race. You, me, sunset.'],
@@ -607,11 +665,11 @@ function hit(x,z){for(const o of obst)if(Math.abs(x-o.x)<o.hw+1.2&&Math.abs(z-o.
 let near=null;
 function updateCity(dt){
  const up=keys.arrowup||keys.w,dn=keys.arrowdown||keys.s,lf=keys.arrowleft||keys.a,rt=keys.arrowright||keys.d;
- const sk=P.veh==='skate',maxV=sk?(S.owned.turbo?30:22):(S.owned.turbo?40:27);
+ const sk=P.veh==='skate',wk=P.veh==='walk',maxV=wk?10:sk?(S.owned.turbo?30:22):(S.owned.turbo?40:27);
  if(up)P.v+=(sk?24:28)*dt;else if(dn)P.v-=(P.v>0?45:18)*dt;else P.v-=Math.sign(P.v)*Math.min(Math.abs(P.v),(sk?8:14)*dt);
  P.v=Math.max(-10,Math.min(maxV,P.v));
  const turn=(lf?1:0)-(rt?1:0);
- P.h+=turn*dt*(sk?2.9:2.2)*Math.min(1,Math.abs(P.v)/6)*(P.v<0?-1:1);
+ P.h+=turn*dt*(wk?3.4:sk?2.9:2.2)*(wk?1:Math.min(1,Math.abs(P.v)/6))*(P.v<0?-1:1);
  const nx=P.x+Math.sin(P.h)*P.v*dt,nz=P.z+Math.cos(P.h)*P.v*dt;
  const tb=Math.hypot(nx-TR.x,nz-TR.z)<4.6;
  if(onLand(nx,nz)&&!hit(nx,nz)&&!tb){P.x=nx;P.z=nz}else{P.v*=-.25;if(tb&&(TR.bump||0)<=0){TR.bump=5;toast(TR.stop>0?'The tourists did not move. They are taking a picture.':'Tourist traffic! Go around.')}}
@@ -619,7 +677,8 @@ function updateCity(dt){
  if(P.jy>0||P.jv>0){P.jv-=26*dt;P.jy=Math.max(0,P.jy+P.jv*dt);if(P.jy===0)P.jv=0}
  $('#mph').textContent=Math.round(Math.abs(P.v)*.9)+' mph';
  near=null;for(const m of MIS)if(Math.hypot(m.x-P.x,m.z-P.z)<6)near=m;
- const pr=$('#prompt');if(near){pr.hidden=false;pr.textContent='Press E or tap GO: '+near.n}else pr.hidden=true;
+ nearDoor=null;if(!near)for(const d of DOORS)if(Math.hypot(d.x-P.x,d.z-P.z)<4.8)nearDoor=d;
+ const pr=$('#prompt');if(near){pr.hidden=false;pr.textContent='Press E or tap GO: '+near.n}else if(nearDoor){pr.hidden=false;pr.textContent='Press E or tap GO: Go inside '+nearDoor.n}else pr.hidden=true;
  TEETH.forEach(([x,z],i)=>{if(!S.teeth.includes(i)&&Math.hypot(x-P.x,z-P.z)<3.6){S.teeth.push(i);S.cash+=5;save();updHUD();toast(`Shark tooth found! ${S.teeth.length} of 5 (+$5)`);if(S.teeth.length>=5)unlock('meg');checkWin()}});
  if(Math.hypot(P.x-manatee.position.x,P.z-manatee.position.z)<16)unlock('manatee');
  if(Math.hypot(P.x-dolphin.position.x,P.z-dolphin.position.z)<30)unlock('dolphin');
@@ -628,6 +687,7 @@ function updateCity(dt){
  updHeather(dt);
  updGarmen(dt);
  updTourists(dt);
+ updQuest(dt);
  /* the crew */
  for(const n of NPC){const d=Math.hypot(n.x-P.x,n.z-P.z);n.cd-=dt;
   if(d<8&&n.cd<=0){n.cd=7;n.sayT=4.5;const pool=subRun&&n.id==='margaux'?MSUB:subRun&&n.id==='mom'&&subRun.left.includes('mom')?['Is that my Pub sub salad?! Hand it over.']:n.lines;n.lab.el.textContent=`${n.n}: "${pool[Math.floor(Math.random()*pool.length)]}"`;n.lab.el.classList.add('say');
@@ -654,7 +714,11 @@ const wildG=new THREE.Group();buildLuke(wildG,.95,false);wildG.scale.set(1.3,1.3
 {const tc=new THREE.Group();const sh=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.16,16,1,false,0,Math.PI),mat('#f2c14e'));sh.rotation.x=Math.PI/2;sh.rotation.z=Math.PI/2;tc.add(sh);box(.5,.12,.1,'#5cc24a',0,.05,0,tc);tc.position.set(.35,-.25,.6);wildG.userData.head.add(tc);wildG.userData.taco=tc}
 const lukeLab=label('Luke!',[0,5,0],'m',400);
 function ollie(){if(P.veh==='skate'&&P.jy<=0){P.jv=9;P.jy=.01}}
-function setVeh(v){P.veh=v;cart.visible=v==='cart';skate.visible=v==='skate';$('#bRide').textContent=v==='cart'?'Skateboard':'Golf cart';
+const vehList=()=>['cart','skate'].concat(S.owned.walk?['walk']:[]);
+const VNAME={cart:'Golf cart',skate:'Skateboard',walk:'Walk'};
+const nextVeh=()=>{const l=vehList();return l[(l.indexOf(P.veh)+1)%l.length]};
+function setVeh(v){P.veh=v;cart.visible=v==='cart';skate.visible=v==='skate';walkG.visible=v==='walk';lukeW.visible=v==='walk'&&!lukeLoose;if(v==='walk'){lw.x=P.x-2;lw.z=P.z-2}$('#bRide').textContent=VNAME[nextVeh()];
+ if(v==='walk')toast('Walking! Luke is right behind you. Probably.');
  if(v==='skate'){toast('Skateboard mode! Space or GO to ollie.');if(Math.random()<.6)phone('Mom','Helmet ON. I can see you on the map.')}}
 const MSUB=["I don't eat Pub subs. Never have. Never will.",'Is that a sub? Get it away from my comics.','No sub for me. I will take the cookie though.','Why does everyone keep offering me subs?','I am a Pub sub-free zone.'];
 const ORD={dax:'spicy chicken sub',mom:'Pub sub salad',dad:'chicken tender sub',graham:'double-meat Italian sub',clay:'ham and cheese sub',cousins:'two subs (one extra mini for Lawson)'};
@@ -680,7 +744,7 @@ function updSubs(dt){if(!subRun)return;subRun.t-=dt;let ch=false;
 const RN=[[-190,0],[-55,0],[40,0],[98,0],[-55,-190],[-55,190],[40,-190],[40,60],[40,190],[98,60]];
 const RE=[[0,1],[1,2],[2,3],[1,4],[1,5],[2,6],[2,7],[7,8],[7,9]];
 const RADJ=RN.map((_,i)=>RE.filter(e=>e.includes(i)).map(e=>e[0]===i?e[1]:e[0]));
-const HLINES=['My kids do all my chores.','My kids are homeschooled. They teach themselves. I am unemployed.','Homeschool field trip! We are going to the scooter store.','I am unemployed.','OUT OF MY WAY. I have nowhere to be!','This scooter goes 15. I make it go 30.','Is that a Pub sub? Can I have it? I am unemployed.','My kids are doing my taxes right now.','My bun is so tight I can see the future.','Beep beep! That was me. I don\'t have a horn.'];
+const HLINES=['My kids do all my chores.','Still unemployed. Still thriving.','I don\'t have a job. I have a SCOOTER.','Jude! Stop antagonizing Jack!','I saw that look. That was antagonizing Jack.','Jack told me everything. Well, Jack told me something.','Leave Jack alone! He is busy doing my chores.','My son MJ is a better basketball player than Michael Jordan. Look it up.','The real MJ? The real MJ is MY MJ.','Michael Jordan won six rings. My MJ would have won seven.','Unemployed, on a scooter, and my MJ is better than your MJ. Living the dream.','My kids are homeschooled. They teach themselves. I am unemployed.','Homeschool field trip! We are going to the scooter store.','I am unemployed.','OUT OF MY WAY. I have nowhere to be!','This scooter goes 15. I make it go 30.','Is that a Pub sub? Can I have it? I am unemployed.','My kids are doing my taxes right now.','My bun is so tight I can see the future.','Beep beep! That was me. I don\'t have a horn.'];
 const HT={x:-55,z:-120,from:4,to:1,cd:0,sayT:0,hitCd:0,g:new THREE.Group()};
 {const sc=new THREE.Group();box(.7,.15,2.4,'#2b2b3a',0,.35,0,sc);for(const z of[-1,1])cyl(.3,.3,.18,'#111',0,.3,z,sc,12).rotation.z=Math.PI/2;
  const stem=box(.1,2.6,.1,'#c8c8d0',0,1.6,1.05,sc);stem.rotation.x=-.12;box(1.2,.1,.1,'#1a1a1a',0,2.85,.9,sc);add(new THREE.Mesh(new THREE.BoxGeometry(.25,.15,.06),neon('#ff3d3d')),0,.45,-1.22,sc);
@@ -708,7 +772,7 @@ GM.lab=label('Principal Garmen',[84,5.5,-67],'boss',140);
 const GLINES=["JUDE! Walk, don't drive!",'Is that a GOLF CART on school property?!','Where is your AR log?','No dogs on campus! LUKE!','I see you, Jude!','Come back here, young man!','Is that a skateboard? In MY car line?'];
 function updGarmen(dt){const d=Math.hypot(P.x-GM.x,P.z-GM.z);
  GM.rest=(GM.rest||0)-dt;GM.roll=(GM.roll||0)-dt;
- if(!GM.chasing&&GM.rest<=0&&mode==='city'&&!paused&&d<58&&GM.roll<=0){GM.roll=5;if(Math.random()<.7){GM.chasing=true;GM.cd=0;
+ if(false){GM.roll=5;if(Math.random()<.7){GM.chasing=true;GM.cd=0;
    phone('Principal Garmen',['I can see you from my window, Jude.','Is that a golf cart in MY parking lot?','Stay right there, young man.','Jude. My office. NOW.','I have your AR log right here. Come get it.'][Math.floor(Math.random()*5)])}}
  if(GM.chasing&&d>80){GM.chasing=false;GM.rest=25;toast('You escaped Principal Garmen! She is heading back inside... for now.')}
  const chase=GM.chasing&&mode==='city'&&!paused;
@@ -748,17 +812,51 @@ function updTourists(dt){const photo=TR.stop>0;
  if(pd<15&&TR.cd<=0){TR.cd=6;TR.sayT=4;TR.lab.el.textContent='Tourists: "'+TLINES[Math.floor(Math.random()*TLINES.length)]+'"';TR.lab.el.classList.add('say')}
  if(TR.sayT>0){TR.sayT-=dt;if(TR.sayT<=0){TR.lab.el.textContent='Tourists';TR.lab.el.classList.remove('say')}}}
 
-function tryAction(){if(mode==='city'&&!paused){if(near)startMini(near.id);else ollie()}}
+const DOORS=[{id:'lighthouse',n:'the lighthouse',x:62,z:-39.5,mz:-42.3},{id:'castillo',n:'the Castillo',x:-81,z:-40.5,mz:-50.1},{id:'flagler',n:'Flagler College',x:-140,z:-19.5,mz:-24.4},{id:'deli',n:'the Pub subs store',x:16,z:34,mz:36.4}];
+for(const d of DOORS){add(new THREE.Mesh(new THREE.BoxGeometry(1.8,3,.1),new THREE.MeshBasicMaterial({color:'#ffd35a',transparent:true,opacity:.75})),d.x,2,d.mz);d.lab=label('Go inside',[d.x,4.2,d.mz],'door',35)}
+let nearDoor=null;
+/* ---------- CREW QUESTS: a chain of favors around town ---------- */
+const QUEST=[
+ {g:'clay',ask:"My R.B. Hunt robot needs a new battery. Sarbez! has one at the prize counter. Grab it and bring it back to me!",item:'the robot battery',to:{n:'Sarbez!',x:-42,z:9},thanks:"The robot LIVES! Beep boop. Hey, Graham wanted to talk to you. He's over at the skate park."},
+ {g:'graham',ask:"I left my lucky chain at the very end of the pier. Can you grab it? It's leg day. I'm not walking that far.",item:'the lucky chain',to:{n:'the end of the pier',x:160,z:60},thanks:"My chain! I feel faster already. Dax keeps bragging about something. He's running laps at the basketball court."},
+ {g:'dax',ask:"Race me! Go touch the lighthouse and come back. I'm timing you. Heat style.",item:'a lighthouse tag',to:{n:'the lighthouse',x:62,z:-38},thanks:"...Okay, that was fast. Not Heat fast. But fast. Logan and Lawson need help. They're on the beach by the pier."},
+ {g:'cousins',ask:"We need MUSIC for our new dance!! Dad has a radio at his beach chair. Can you borrow it?? \u{1F483}\u{1F483}",item:"Dad's radio",to:{n:"Dad's beach chair",npc:'dad'},thanks:"5, 6, 7, 8!! It's PERFECT! Margaux said she has a comic emergency. She's at the end of St. George Street."},
+ {g:'margaux',ask:"A tourist picked up my X-Men comic by accident. Find the tourists downtown and get it back. This is a CODE RED.",item:'the X-Men comic',to:{n:'the tourists',tourists:1},thanks:"My comic! Not one bent page. Professor X would be proud. Mom is looking for you by the bridge."},
+ {g:'mom',ask:"I left my sunglasses at the taco truck. Can you grab them for me, Dude? Luke is not allowed near the tacos.",item:"Mom's sunglasses",to:{n:'the taco truck',x:80,z:61},thanks:"My sunglasses! Thank you, Dude. Go tell Dad dinner is at 6. He's on the beach with his 9 surfboards."},
+ {g:'dad',ask:"Dinner at 6? Perfect. Can you grab me a chicken tender sub to hold me over? Pub subs, on the island. NBA fact: Shaq ate 4 subs once. Probably.",item:'a chicken tender sub',to:{n:'the Pub subs store',x:16,z:33},thanks:"Chicken tender sub! You are the best, Dude. You just helped EVERYONE in town. The crew owes you big."}];
+const qBeam=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,36,20,1,true),new THREE.MeshBasicMaterial({color:'#ffd35a',transparent:true,opacity:.3,depthWrite:false}));scene.add(qBeam);
+const qLab=label('',[0,7,0],'quest',600);let qPanelNext=null;
+function qGiver(q){return NPC.find(n=>n.id===q.g)}
+function qTarget(){const i=S.qi||0;if(i>=QUEST.length)return null;const q=QUEST[i],st=S.qs||'ask';
+ if(st==='fetch'){if(q.to.npc){const n=NPC.find(m=>m.id===q.to.npc);return[n.x,n.z]}if(q.to.tourists)return[TR.x,TR.z];return[q.to.x,q.to.z]}
+ const g=qGiver(q);return[g.x,g.z]}
+function qText(){const i=S.qi||0;if(i>=QUEST.length)return['Crew quests','All done! Everybody owes you one.'];const q=QUEST[i],st=S.qs||'ask',g=qGiver(q);
+ return[`Crew quest ${i+1} of ${QUEST.length}`,st==='ask'?`${g.n} needs a favor. Find the yellow beam.`:st==='fetch'?`Get ${q.item} from ${q.to.n}.`:`Bring ${q.item} back to ${g.n}.`]}
+function qPanel(title,body,reward,btn,next){paused=true;for(const k in keys)keys[k]=false;$('#pqT').textContent=title;$('#pqB').textContent=body;$('#pqR').textContent=reward||'';$('#pqGo').textContent=btn;qPanelNext=next;$('#pQuest').hidden=false}
+$('#pqGo').onclick=()=>{$('#pQuest').hidden=true;paused=false;if(qPanelNext)qPanelNext();qPanelNext=null};
+function updQuest(dt){const tg=qTarget(),[a,b]=qText();$('#qT').textContent=a;$('#qD').textContent=b;$('#qHud').hidden=mode!=='city';
+ qBeam.visible=!!tg;qLab.off=!tg;if(!tg)return;qBeam.position.set(tg[0],18,tg[1]);qBeam.material.opacity=.22+Math.sin(T*3)*.08;
+ const i=S.qi||0,q=QUEST[i],st=S.qs||'ask';qLab.p=[tg[0],st==='fetch'?8:8.5,tg[1]];qLab.el.textContent=st==='fetch'?'Get '+q.item:st==='ask'?'Favor!':'Return '+q.item;
+ if(paused||mode!=='city'||subRun)return;
+ if(Math.hypot(tg[0]-P.x,tg[1]-P.z)<7.5){const g=qGiver(q);
+  if(st==='ask')qPanel(g.n+' needs a favor',`"${q.ask}"`,'','On it!',()=>{S.qs='fetch';save()});
+  else if(st==='fetch'){S.qs='return';save();toast(`Got ${q.item}! Take it back to ${g.n}.`)}
+  else{const last=i===QUEST.length-1,pay=last?25:8;qPanel(g.n+' says thanks!',`"${q.thanks}"`,`+$${pay}${last?' (crew quest bonus!)':''}`,last?'Yes!':'Next favor',()=>{S.cash+=pay;S.qi=i+1;S.qs='ask';save();updHUD();checkWin();if(last)toast('All crew quests complete!')})}}}
+
+function tryAction(){if(mode==='city'&&!paused){if(near)startMini(near.id);else if(nearDoor)startMini(nearDoor.id);else ollie()}}
 
 /* ---------- camera + world animation ---------- */
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
 function updateCam(dt){
  if(mode==='title'){const a=T*.07;camera.position.set(-10+Math.cos(a)*130,65,Math.sin(a)*130);camera.lookAt(-10,0,0);return}
  const fx=Math.sin(P.h),fz=Math.cos(P.h);
- camPos.set(P.x-fx*15,9,P.z-fz*15);camera.position.lerp(camPos,1-Math.exp(-dt*4));
+ const cb=P.veh==='walk'?10:15,ch=P.veh==='walk'?6:9;camPos.set(P.x-fx*cb,ch,P.z-fz*cb);camera.position.lerp(camPos,1-Math.exp(-dt*4));
  camLook.set(P.x+fx*6,1.5,P.z+fz*6);camera.lookAt(camLook)}
 function animateWorld(dt){
  cart.position.set(P.x,.5,P.z);cart.rotation.y=P.h;
+ walkG.position.set(P.x,.5,P.z);walkG.rotation.y=P.h;{const sw=Math.abs(P.v)>.5?Math.sin(T*10)*.7:0;judeW.userData.aL.rotation.x=sw;judeW.userData.aR.rotation.x=-sw;judeW.position.y=Math.abs(P.v)>.5?Math.abs(Math.sin(T*10))*.12:0}
+ if(P.veh==='walk'){const tx=P.x-Math.sin(P.h)*2.6+Math.cos(P.h)*1.6,tz=P.z-Math.cos(P.h)*2.6-Math.sin(P.h)*1.6;lw.x+=(tx-lw.x)*Math.min(1,dt*4);lw.z+=(tz-lw.z)*Math.min(1,dt*4);
+  lukeW.position.set(lw.x,.5+Math.abs(Math.sin(T*12))*.35,lw.z);lukeW.rotation.y=P.h;lukeW.userData.tail.rotation.y=Math.sin(T*25)*.9}
  skate.position.set(P.x,.5+P.jy,P.z);skate.rotation.y=P.h;skate.rotation.x=P.jy>0?-.25:0;
  for(const n of NPC){if(Math.hypot(n.x-P.x,n.z-P.z)<30){if(n.id==='dax')continue;const tg=n.id==='dad'?n.p:n.g;const ty=Math.atan2(P.x-n.x,P.z-n.z);const df=((ty-tg.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;tg.rotation.y+=Math.sign(df)*Math.min(Math.abs(df),dt*3)}
  {const dx=NPC.find(n=>n.id==='dax'),a=T*.75;dx.x=-80+Math.cos(a)*17;dx.z=40+Math.sin(a)*11;dx.g.position.set(dx.x,.5+Math.abs(Math.sin(T*10))*.25,dx.z);dx.g.rotation.y=Math.atan2(-Math.sin(a)*17,Math.cos(a)*11);dx.lab.p[0]=dx.x;dx.lab.p[2]=dx.z;const u=dx.p.userData;u.aL.rotation.x=Math.sin(T*10)*.9;u.aR.rotation.x=-Math.sin(T*10)*.9}}
@@ -790,47 +888,70 @@ function drawMap(){const s=mcv.width/400,X=x=>(x+200)*s,Y=z=>(z+200)*s,H=mcv.hei
  mx.fillStyle='#94c26a';mx.fillRect(0,0,X(-30),H);mx.fillStyle='#a3c97a';mx.fillRect(X(10),0,X(100)-X(10),H);
  mx.fillStyle='#f3dca8';mx.fillRect(X(100),0,X(120)-X(100),H);
  mx.fillStyle='#5a5468';mx.fillRect(0,Y(-4),X(100),8*s);mx.fillRect(X(36),0,8*s,H);mx.fillRect(X(-59),0,8*s,H);
+ mx.fillStyle='#5a5468';for(const [x1,z1,x2,z2] of RDS){if(z1===z2)mx.fillRect(X(x1),Y(z1)-4.5*s,(x2-x1)*s,9*s);else mx.fillRect(X(x1)-4.5*s,Y(z1),9*s,(z2-z1)*s)}
  mx.fillStyle='#eee';mx.fillRect(X(-32),Y(-4),X(12)-X(-32),8*s);mx.fillStyle='#a57c55';mx.fillRect(X(120),Y(57),X(168)-X(120),6*s);
  mx.fillStyle='#bdb19b';mx.fillRect(X(CX-14),Y(CZ-14),28*s,28*s);
  for(const m of MIS){mx.beginPath();mx.arc(X(m.x),Y(m.z),9,0,7);mx.fillStyle=S.done[m.id]?'#3a8f5a':m.c;mx.fill();mx.lineWidth=3;mx.strokeStyle='#1c0f33';mx.stroke()}
  if(subRun)for(const n of NPC)if(subRun.left.includes(n.id)){mx.beginPath();mx.arc(X(n.x),Y(n.z),8+Math.sin(T*6)*2,0,7);mx.strokeStyle='#7ad36b';mx.lineWidth=4;mx.stroke()}
  mx.beginPath();mx.arc(X(GM.x),Y(GM.z),6,0,7);mx.fillStyle='#6a4c93';mx.fill();mx.lineWidth=2;mx.strokeStyle='#fff';mx.stroke();
  mx.beginPath();mx.arc(X(HT.x),Y(HT.z),6,0,7);mx.fillStyle='#d8263b';mx.fill();mx.lineWidth=2;mx.strokeStyle='#fff';mx.stroke();
+ {const tg=qTarget();if(tg){mx.save();mx.translate(X(tg[0]),Y(tg[1]));mx.rotate(Math.PI/4);mx.fillStyle='#ffd35a';mx.fillRect(-8,-8,16,16);mx.strokeStyle='#1c0f33';mx.lineWidth=3;mx.strokeRect(-8,-8,16,16);mx.restore()}}
  if(lukeLoose){mx.beginPath();mx.arc(X(wild.x),Y(wild.z),7+Math.sin(T*8)*3,0,7);mx.fillStyle='#ff9b3d';mx.fill();mx.lineWidth=3;mx.strokeStyle='#fff';mx.stroke()}
  const a=Math.atan2(Math.cos(P.h),Math.sin(P.h));mx.save();mx.translate(X(P.x),Y(P.z));mx.rotate(a);mx.beginPath();mx.moveTo(14,0);mx.lineTo(-9,-9);mx.lineTo(-5,0);mx.lineTo(-9,9);mx.closePath();mx.fillStyle='#fff';mx.fill();mx.strokeStyle='#1c0f33';mx.lineWidth=3;mx.stroke();mx.restore()}
 
 /* ---------- panels ---------- */
 function openPanel(id){paused=true;for(const k in keys)keys[k]=false;
- if(id==='pMis'){$('#misList').innerHTML=MIS.map(m=>`<li><div><b>${esc(m.n)}</b><small><span style="color:${m.c}">&#9679;</span> Follow its light beam</small></div><span class="tag ${S.done[m.id]?'y':''}">${S.done[m.id]?'Done':'Not yet'}</span></li>`).join('')+`<li><div><b>Shark tooth hunt</b><small>Five glowing teeth are hidden on the beach</small></div><span class="tag ${S.teeth.length>=5?'y':''}">${S.teeth.length} of 5</span></li><li><div><b>Wrangle Luke</b><small>He's WILD. When he jumps out, follow the orange dot on the map</small></div><span class="tag">Caught ${S.wrangles||0} times</span></li><li><div><b>Outrun Principal Garmen</b><small>She guards R.B. Hunt, by the lighthouse (purple dot)</small></div><span class="tag">Caught ${S.garmen||0} times</span></li><li><div><b>Dodge Heather</b><small>The scooter villain (red dot on the map)</small></div><span class="tag">Sideswiped ${S.swipes||0} times</span></li><li><div><b>Find the crew</b><small>${esc(NPC.map(n=>S.crew[n.id]?n.n:'???').join(', '))}</small></div><span class="tag ${NPC.every(n=>S.crew[n.id])?'y':''}">${Object.keys(S.crew).length} of ${NPC.length}</span></li>`}
+ if(id==='pMis'){$('#misH').textContent=player?`${player}'s missions`:'Missions';$('#misList').innerHTML=MIS.map(m=>`<li><div><b>${esc(m.n)}</b><small><span style="color:${m.c}">&#9679;</span> Follow its light beam</small></div><span class="tag ${S.done[m.id]?'y':''}">${S.done[m.id]?'Done':'Not yet'}</span></li>`).join('')+`<li><div><b>Shark tooth hunt</b><small>Five glowing teeth are hidden on the beach</small></div><span class="tag ${S.teeth.length>=5?'y':''}">${S.teeth.length} of 5</span></li><li><div><b>Wrangle Luke</b><small>He's WILD. When he jumps out, follow the orange dot on the map</small></div><span class="tag">Caught ${S.wrangles||0} times</span></li><li><div><b>Dodge Heather</b><small>The scooter villain (red dot on the map)</small></div><span class="tag">Sideswiped ${S.swipes||0} times</span></li><li><div><b>Crew quests</b><small>Favors around town. Follow the yellow beam.</small></div><span class="tag ${(S.qi||0)>=QUEST.length?'y':''}">${Math.min(S.qi||0,QUEST.length)} of ${QUEST.length}</span></li><li><div><b>Find the crew</b><small>${esc(NPC.map(n=>S.crew[n.id]?n.n:'???').join(', '))}</small></div><span class="tag ${NPC.every(n=>S.crew[n.id])?'y':''}">${Object.keys(S.crew).length} of ${NPC.length}</span></li>`}
  if(id==='pGuide'){const n=GUIDE.filter(g=>S.guide[g[0]]).length;$('#gCount').textContent=`${n} of ${GUIDE.length} discovered. Future marine biologist status: ${n>=9?'legend':n>=5?'rising star':'rookie'}.`;
   $('#guideList').innerHTML=GUIDE.map(g=>S.guide[g[0]]?`<li><div><b>${esc(g[1])}</b><small>${esc(g[2])}</small></div></li>`:`<li class="lock"><div><b>???</b><small>Hint: ${esc(g[3])}</small></div></li>`).join('')}
  if(id==='pShop')renderShop();
  $('#'+id).hidden=false}
 function renderShop(){$('#shopList').innerHTML=SHOP.map(i=>`<li><div><b>${esc(i.n)}</b><small>${esc(i.d)}</small></div>${S.owned[i.id]?'<span class="tag y">Owned</span>':`<button class="buy" data-buy="${i.id}" ${S.cash<i.c?'disabled':''}>$${i.c}</button>`}</li>`).join('')}
-$('#shopList').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=SHOP.find(s=>s.id===b.dataset.buy);if(S.cash<i.c)return;S.cash-=i.c;S.owned[i.id]=1;save();updHUD();buildCart();buildSkate();renderShop()});
+$('#shopList').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=SHOP.find(s=>s.id===b.dataset.buy);if(S.cash<i.c)return;S.cash-=i.c;S.owned[i.id]=1;save();updHUD();buildCart();buildSkate();renderShop();$('#bRide').textContent=VNAME[nextVeh()];if(b.dataset.buy==='walk')toast('Walking mode unlocked! Tap the Ride button until it says Walk.')});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{b.closest('.panel').hidden=true;paused=false}));
 $('#bMis').onclick=()=>openPanel('pMis');$('#bGuide').onclick=()=>openPanel('pGuide');$('#phone').addEventListener('click',()=>{phoneOn=0;$('#phone').classList.remove('on')});
 $('#bShop').onclick=()=>openPanel('pShop');$('#winGo').onclick=()=>{$('#pWin').hidden=true;const t=$('#teaser');t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'));setTimeout(()=>t.classList.remove('on'),4200);setTimeout(()=>{paused=false},5400)};
 $('#bSnd').textContent=S.mute?'Sound off':'Sound on';$('#bSnd').onclick=()=>{S.mute=!S.mute;save();initAudio();$('#bSnd').textContent=S.mute?'Sound off':'Sound on'};
-$('#bRide').onclick=()=>{if(mode==='city'&&!paused)setVeh(P.veh==='cart'?'skate':'cart')};
-function checkWin(){if(!S.won&&MIS.every(m=>S.done[m.id])&&S.teeth.length>=5&&NPC.every(n=>S.crew[n.id])){S.won=1;save();setTimeout(()=>{if(mode==='city')openPanel('pWin');else S.showWin=1},400)}}
+$('#bRide').onclick=()=>{if(mode==='city'&&!paused)setVeh(nextVeh())};
+function checkWin(){if(!S.won&&MIS.every(m=>S.done[m.id])&&S.teeth.length>=5&&NPC.every(n=>S.crew[n.id])&&(S.qi||0)>=QUEST.length){S.won=1;save();setTimeout(()=>{if(mode==='city')openPanel('pWin');else S.showWin=1},400)}}
 
 /* ---------- start ---------- */
-function begin(){initAudio();$('#title').hidden=true;$('#hud').hidden=false;mode='city';updHUD();
+function begin(){if(!player)return openPlayers();initAudio();$('#who').textContent=`${player}'s game`;$('#title').hidden=true;$('#hud').hidden=false;mode='city';updHUD();
  if(matchMedia('(pointer:coarse)').matches)$('#touch').hidden=false;
- phone('Mom','Have fun out there, Dude. Be home for tacos.');if(!S.guide.citrus){S.guide.citrus=1;save()}}
-$('#startBtn').onclick=begin;
-$('#newBtn').onclick=()=>{S=fresh();save();buildCart();buildSkate();misLabels();begin()};
+ phone('Mom',`Have fun out there, ${player==='Jude'?'Dude':player}. Be home for tacos.`);if(!S.guide.citrus){S.guide.citrus=1;save()}}
+function playAs(n){player=n;S=loadP(n);PL.last=n;if(!PL.names.includes(n))PL.names.push(n);savePL();save();
+ buildCart();buildSkate();misLabels();setVeh('cart');$('#bSnd').textContent=S.mute?'Sound off':'Sound on';updHUD();$('#pPlayers').hidden=true;begin()}
+function prog(n){const d=loadP(n),m=MIS.filter(x=>d.done[x.id]).length;return `${m} of ${MIS.length} missions, $${d.cash}${d.won?', 100% complete!':''}`}
+function syncUI(){const b=$('#syncBox');b.hidden=!CL.api;if(!CL.api)return;
+ $('#syncSt').textContent=!CL.setup?'Cloud saves are not switched on for this website yet.':CL.on?'Connected! Saves roam to every device that uses this code.':'Type your family code once on this device and saves follow you everywhere.';
+ $('#syncRow').hidden=CL.on||!CL.setup}
+$('#famGo').onclick=async()=>{const v=$('#famCode').value.trim();if(!v)return;CL.code=v;try{localStorage.setItem('jta6_code',v)}catch(e){}
+ const st=await cloudSync();if(st===401){CL.code=null;try{localStorage.removeItem('jta6_code')}catch(e){}$('#syncSt').textContent="That code didn't work. Try again."}else openPlayers()};
+$('#famCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#famGo').click()});
+function openPlayers(){$('#plMsg').textContent='';$('#plName').value='';syncUI();
+ $('#plList').innerHTML=PL.names.length?PL.names.map(n=>`<li><div><b>${esc(n)}</b><small>${esc(prog(n))}</small></div><span style="display:flex;gap:6px"><button class="buy" data-play="${esc(n)}">Play</button><button class="buy" style="background:#8a8a99" data-del="${esc(n)}">Delete</button></span></li>`).join(''):'<li><small>No saved games yet. Type a name below to start.</small></li>';
+ $('#pPlayers').hidden=false;setTimeout(()=>{try{$('#plName').focus()}catch(e){}},50)}
+$('#plList').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),d=e.target.closest('[data-del]');
+ if(p)playAs(p.dataset.play);
+ if(d){if(d.dataset.sure){const n=d.dataset.del;PL.names=PL.names.filter(x=>x!==n);if(PL.last===n)PL.last=null;try{localStorage.removeItem('jta6:'+n)}catch(er){}if(CL.on)api('DELETE',n).catch(()=>{});savePL();titleBtns();openPlayers()}else{d.dataset.sure=1;d.textContent='Sure?';d.style.background='#d8263b'}}});
+function newPlayer(){const n=$('#plName').value.trim().replace(/\s+/g,' ').slice(0,16);
+ if(!n){$('#plMsg').textContent='Type a name first.';return}
+ if(PL.names.some(x=>x.toLowerCase()===n.toLowerCase())){$('#plMsg').textContent=`${n} already has a saved game. Tap Play next to it, or pick a different name.`;return}
+ try{localStorage.removeItem('jta6:'+n)}catch(e){}playAs(n)}
+$('#plGo').onclick=newPlayer;$('#plName').addEventListener('keydown',e=>{if(e.key==='Enter')newPlayer()});
+$('#plClose').onclick=()=>{$('#pPlayers').hidden=true};
+$('#startBtn').onclick=()=>{if(PL.last&&PL.names.includes(PL.last))playAs(PL.last);else openPlayers()};
+$('#newBtn').onclick=openPlayers;
 
 /* ---------- input ---------- */
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(mode==='mini'){if(k===' '||k==='enter'){if(!hold){hold=true;mini.down&&mini.down(null,null)}}return}
  if(mode==='result'){if(k==='enter')backToCity();return}
  keys[k]=true;
  if(mode==='city'&&(k==='e'||k==='enter'||k===' '))tryAction();
  if(mode==='city'&&k==='m'&&!paused)openPanel('pMis');
- if(mode==='city'&&k==='k'&&!paused)setVeh(P.veh==='cart'?'skate':'cart')});
+ if(mode==='city'&&k==='k'&&!paused)setVeh(nextVeh())});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k===' '||k==='enter')hold=false});
 document.querySelectorAll('#touch [data-k]').forEach(b=>{const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
@@ -844,7 +965,7 @@ addEventListener('pointerup',()=>hold=false);addEventListener('pointercancel',()
 function startMini(id){if(id==='subs'){$('#mini').hidden=true;$('#result').hidden=true;$('#hud').hidden=false;if(matchMedia('(pointer:coarse)').matches)$('#touch').hidden=false;mode='city';mini=null;if(!subRun)openSubIntro();return}
 for(const k in keys)keys[k]=false;P.v=0;mini=MAKERS[id]();mode='mini';hold=false;
  $('#mini').hidden=false;$('#result').hidden=true;$('#hud').hidden=true;$('#touch').hidden=true;
- $('#mtitle').textContent=mini.title;$('#mhelp').textContent=mini.help}
+ $('#mtitle').textContent=mini.title;$('#mhelp').textContent=mini.help;$('#mQuit').textContent=mini.interior?'Leave':'Quit to city'}
 function backToCity(){$('#mini').hidden=true;$('#result').hidden=true;$('#hud').hidden=false;
  if(matchMedia('(pointer:coarse)').matches)$('#touch').hidden=false;
  mode='city';mini=null;hold=false;misLabels();if(S.showWin){S.showWin=0;openPanel('pWin')}}
@@ -1067,7 +1188,81 @@ function Skate(){
   if(g.mt>0)txt(g.msg,400,130,26,'#fff','center')};
  return g}
 
-const MAKERS={hoops:Hoops,surf:Surf,fish:Fish,turtle:Turtles,arcade:Arcade,skate:Skate};
+/* ---------- INSIDE THE BUILDINGS ---------- */
+function wrapTxt(t,x,y,maxW,size,col){c.font=`800 ${size}px Rubik,sans-serif`;const words=t.split(' ');let line='',yy=y;for(const w of words){const test=line?line+' '+w:w;if(c.measureText(test).width>maxW&&line){txt(line,x,yy,size,col,'center');line=w;yy+=size*1.3}else line=test}if(line)txt(line,x,yy,size,col,'center')}
+function Lighthouse(){
+ const g={id:'lighthouse',interior:1,title:'Inside the St. Augustine Lighthouse',help:'Tap (or Space) to climb the spiral stairs. It is 219 steps to the top!',steps:0,t:0,top:false,msg:'',mt:0};
+ const notes={45:'Luke is already panting.',99:'Halfway there. Do not look down.',144:'Some people say this lighthouse is haunted... Luke just barked at nothing.',189:'Almost there! Luke wants a snack.'};
+ g.down=()=>{if(g.top)return;const before=g.steps;g.steps=Math.min(219,g.steps+9);for(const k in notes)if(before<k&&g.steps>=k){g.msg=notes[k];g.mt=2.6}if(g.steps>=219){g.top=true}};
+ g.update=dt=>{g.t+=dt;g.mt-=dt};
+ g.draw=()=>{if(!g.top){const bg=c.createLinearGradient(0,0,0,500);bg.addColorStop(0,'#5a3a36');bg.addColorStop(1,'#2a1a1c');c.fillStyle=bg;c.fillRect(0,0,800,500);
+   c.fillStyle='#ffffff10';for(let y=0;y<500;y+=24)for(let x=(y/24%2)*30;x<800;x+=60)c.fillRect(x,y,56,20);
+   c.fillStyle='#ffe9a8';c.fillRect(640,120,26,70);c.fillStyle='#ffe9a840';c.beginPath();c.moveTo(640,120);c.lineTo(500,420);c.lineTo(560,420);c.lineTo(666,190);c.fill();
+   const off=(g.steps*5)%60;c.fillStyle='#8c8c96';for(let i=-2;i<10;i++){const y=470-i*60+off,x=i%2?470:250;c.fillRect(x,y,180,14);c.fillStyle='#6f6f78';c.fillRect(x,y+14,180,6);c.fillStyle='#8c8c96'}
+   c.strokeStyle='#2a2a30';c.lineWidth=6;c.beginPath();c.moveTo(400,0);c.lineTo(400,500);c.stroke();
+   jude(340,360,0);dog2d(270,330-Math.abs(Math.sin(g.t*10))*6,g.t);
+   c.fillStyle='#1c0f33cc';c.fillRect(20,20,250,64);txt(`${g.steps} / 219 steps`,36,62,28,'#ffd35a');
+   c.fillStyle='#ffffff33';c.fillRect(20,96,250,12);c.fillStyle='#ffd35a';c.fillRect(20,96,250*g.steps/219,12);
+   if(g.mt>0)wrapTxt(g.msg,560,60,420,22,'#fff')}
+  else{sky('#ff8fb1','#ffd38a',300);c.fillStyle='#ffe58f';c.beginPath();c.arc(150,250,50,0,7);c.fill();
+   c.fillStyle='#1fa5b8';c.fillRect(0,250,800,250);
+   c.fillStyle='#e9dfcc';c.fillRect(120,262,300,8);for(let x=130;x<420;x+=36){c.beginPath();c.arc(x+18,270,14,Math.PI,0);c.fill()}
+   c.fillStyle='#bdb19b';c.beginPath();c.moveTo(470,262);c.lineTo(500,240);c.lineTo(560,240);c.lineTo(590,262);c.fill();
+   c.fillStyle='#d46a42';for(let i=0;i<9;i++){c.beginPath();c.moveTo(20+i*40,250);c.lineTo(38+i*40,232);c.lineTo(56+i*40,250);c.fill()}
+   c.fillStyle='#1d1d24';c.fillRect(0,400,800,16);for(let x=10;x<800;x+=34)c.fillRect(x,400,6,100);
+   jude(380,420,1);dog2d(430,380-Math.abs(Math.sin(g.t*8))*4,g.t);
+   txt('You made it! All 219 steps.',400,60,32,'#fff','center');
+   wrapTxt('The lighthouse was finished in 1874. Its black and white stripes help ships spot it in the daytime.',400,110,620,20,'#fff');
+   txt('Luke made it too. Barely.',400,190,20,'#ffd35a','center')}};
+ return g}
+function Castillo(){
+ const F=['The Castillo is built from coquina, a stone made of tiny crushed seashells.','Cannonballs used to sink into the soft coquina walls instead of smashing them.','Work on the fort started in 1672.','It is the oldest masonry fort in the continental United States.','Luke has declared himself the new commander of the fort.'];
+ const g={id:'castillo',interior:1,title:'Inside the Castillo de San Marcos',help:'Tap the cannon (or press Space) to fire a salute. Every shot unlocks a fort fact.',t:0,fi:-1,boom:0,shots:0};
+ g.down=()=>{g.boom=1;g.shots++;g.fi=(g.fi+1)%F.length};
+ g.update=dt=>{g.t+=dt;g.boom=Math.max(0,g.boom-dt*1.2)};
+ g.draw=()=>{sky('#8fd3ff','#ffe2b8',220);c.fillStyle='#cbbfa6';c.fillRect(0,170,800,330);
+  c.fillStyle='#b5a88d';for(let i=0;i<120;i++){c.beginPath();c.arc((i*97)%800,180+(i*53)%310,2+(i%3),0,7);c.fill()}
+  c.fillStyle='#d9cdb4';c.fillRect(0,150,800,30);for(let x=0;x<800;x+=80)c.fillRect(x,118,46,34);
+  c.fillStyle='#3a3a42';c.beginPath();c.ellipse(560,360,70,40,0,0,7);c.fill();c.save();c.translate(560,330);c.rotate(-.35-(g.boom>.8?.05:0));c.fillStyle='#2a2a30';c.fillRect(-10,-18,190,36);c.fillRect(170,-24,16,48);c.restore();
+  c.fillStyle='#5a3b22';for(const x of[510,610]){c.beginPath();c.arc(x,390,26,0,7);c.fill()}
+  if(g.boom>0){c.fillStyle=`rgba(255,255,255,${g.boom*.85})`;for(let i=0;i<6;i++){c.beginPath();c.arc(760-i*18+Math.sin(i)*10,250-i*14-(1-g.boom)*60,30+i*6,0,7);c.fill()}txt('BOOM!',700,170,40,'#ff7a1a','center')}
+  jude(250,430,0);dog2d(160,410-(g.boom>0?Math.abs(Math.sin(g.t*20))*16:0),g.t);
+  c.fillStyle='#d8263b';c.fillRect(90,60,6,110);c.fillStyle='#ffd35a';c.fillRect(96,60,60,36);c.fillStyle='#d8263b';c.fillRect(96,70,60,14);
+  if(g.fi<0)txt('Tap the cannon to fire a salute!',400,60,28,'#fff','center');else{c.fillStyle='#1c0f33cc';c.fillRect(200,24,560,96);wrapTxt(F[g.fi],480,62,520,21,'#fff')}};
+ return g}
+function Flagler(){
+ const F=['This building was the Hotel Ponce de Leon. Henry Flagler opened it in 1888.','The dining hall has stained glass windows by Louis Comfort Tiffany.','It was one of the first buildings in the country wired for electricity. Thomas Edison’s company helped.','Today it is Flagler College. Students eat in this fancy hall every day.','Luke would like to enroll. Mostly for the dining hall.'];
+ const COL=['#ff3d7f','#14b8c4','#ffd35a','#7ad36b','#c77dff','#ff9b3d','#2f7fe0'];
+ const g={id:'flagler',interior:1,title:'Inside Flagler College',help:'Tap the stained glass windows to light them up. Each one has a story.',t:0,lit:[],fi:-1};
+ g.down=(x,y)=>{const i=x==null?g.lit.length%7:Math.floor((x-50)/100);if(i>=0&&i<7){if(!g.lit.includes(i))g.lit.push(i);g.fi=(g.fi+1)%F.length}};
+ g.update=dt=>{g.t+=dt};
+ g.draw=()=>{c.fillStyle='#4a2c1c';c.fillRect(0,0,800,500);c.fillStyle='#6b3f26';c.fillRect(0,330,800,170);
+  for(let i=0;i<7;i++){const x=60+i*100,on=g.lit.includes(i);c.fillStyle=on?COL[i]:'#2a1a12';c.beginPath();c.moveTo(x,250);c.lineTo(x,120);c.arc(x+40,120,40,Math.PI,0);c.lineTo(x+80,250);c.fill();
+   if(on){c.fillStyle='#ffffff55';c.beginPath();c.arc(x+40,140,16,0,7);c.fill();c.fillStyle=COL[(i+3)%7];c.fillRect(x+10,180,60,14);c.fillStyle=COL[i]+'33';c.beginPath();c.moveTo(x,250);c.lineTo(x+80,250);c.lineTo(x+120,440);c.lineTo(x-40,440);c.fill()}
+   c.strokeStyle='#d9b26b';c.lineWidth=5;c.beginPath();c.moveTo(x,250);c.lineTo(x,120);c.arc(x+40,120,40,Math.PI,0);c.lineTo(x+80,250);c.closePath();c.stroke()}
+  c.fillStyle='#8a5a30';c.fillRect(80,360,640,26);c.fillStyle='#fff8ec';for(let x=110;x<700;x+=70){c.beginPath();c.ellipse(x,360,16,5,0,0,7);c.fill()}
+  jude(400,470,0);dog2d(450,440,g.t);
+  if(g.fi<0)txt('Tap a window to light it up!',400,60,28,'#ffd35a','center');else{c.fillStyle='#1c0f33cc';c.fillRect(100,14,600,86);wrapTxt(F[g.fi],400,48,560,20,'#fff')}};
+ return g}
+function Deli(){
+ const L=[['Bread','#e8b56b'],['Turkey','#f2c9b0'],['Ham','#f28fa0'],['Cheese','#ffd35a'],['Lettuce','#7ad36b'],['Tomato','#e8435a'],['Pickles','#9cc24a'],['Chicken tenders','#d9a050']];
+ const g={id:'deli',interior:1,title:'Inside the Pub subs store',help:'Tap to add layers and build your own sub. Five layers makes a masterpiece.',t:0,layers:[],msg:'',done:false};
+ g.down=()=>{if(g.done){g.layers=[];g.done=false;g.msg='';return}const l=L[1+Math.floor(Math.random()*(L.length-1))];g.layers.push(l);
+  if(g.layers.length>=5){g.done=true;g.msg=['Sub complete! Luke is staring at it.','Masterpiece! Margaux walked in, said "no thanks," and walked out.','Perfect sub. Luke has not blinked in 30 seconds.','Sub complete! Dad wants to know if there is a chicken tender version.'][Math.floor(Math.random()*4)]}};
+ g.update=dt=>{g.t+=dt};
+ g.draw=()=>{c.fillStyle='#f4efe4';c.fillRect(0,0,800,500);c.fillStyle='#14b8c4';c.fillRect(0,0,800,70);txt('DELI',400,50,36,'#fff','center');
+  c.fillStyle='#cfd8dc';c.fillRect(0,300,800,200);c.fillStyle='#b8c4c8';c.fillRect(0,300,800,14);
+  c.fillStyle='#d9e8ee';c.fillRect(60,110,680,120);c.strokeStyle='#9fb3bb';c.lineWidth=4;c.strokeRect(60,110,680,120);
+  L.slice(1).forEach(([n,col],i)=>{c.fillStyle=col;c.fillRect(80+i*95,150,80,50)});
+  const bx=400,by=290;c.fillStyle='#e8b56b';c.beginPath();c.ellipse(bx,by,170,22,0,0,Math.PI);c.fill();
+  g.layers.forEach(([n,col],i)=>{c.fillStyle=col;c.fillRect(bx-160,by-14-i*14,320,13)});
+  if(g.done){c.fillStyle='#e8b56b';c.beginPath();c.ellipse(bx,by-14-g.layers.length*14,170,26,0,Math.PI,0);c.fill()}
+  dog2d(650,330-Math.abs(Math.sin(g.t*6))*4,g.t);jude(120,470,0);
+  txt(g.done?'Tap to build another':`Layers: ${g.layers.length} / 5`,400,450,22,'#ffffff','center');
+  if(g.msg)wrapTxt(g.msg,400,360,600,22,'#ff3d7f')};
+ return g}
+
+const MAKERS={hoops:Hoops,surf:Surf,fish:Fish,turtle:Turtles,arcade:Arcade,skate:Skate,lighthouse:Lighthouse,castillo:Castillo,flagler:Flagler,deli:Deli};
 
 /* ---------- loop ---------- */
 let last=performance.now();
