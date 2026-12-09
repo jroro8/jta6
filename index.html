@@ -128,14 +128,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #prompt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#fff;color:var(--deep);font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 4px 0 #1c0f33;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #qHud{position:absolute;left:12px;top:150px;width:250px;background:#ffd35a;color:#1c0f33;border-radius:14px;padding:8px 12px;box-shadow:0 4px 0 #1c0f33;font-size:14px;line-height:1.3}
 #qHud b{display:block;font-size:13px;opacity:.8}
-@media(max-width:600px){#qHud{top:128px;width:190px;font-size:12px}}
+@media(max-width:600px){#qHud{top:160px;width:auto;max-width:calc(100vw - 124px);font-size:11px;padding:5px 9px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#qHud b{display:inline;font-size:11px}#qHud b::after{content:': '}}
 #subHud{position:absolute;right:12px;top:176px;width:250px;background:#fff8ec;color:#1c0f33;border-radius:16px;padding:10px 12px;box-shadow:0 5px 0 #1c0f33;font-size:14px}
 #subHud .sh{display:flex;justify-content:space-between;font-weight:800;font-size:16px;color:#2f7d3a;margin-bottom:4px}
 #subHud ul{list-style:none;margin:0;padding:0}#subHud li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;line-height:1.25}
 #subHud .ck{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #1c0f33;display:grid;place-items:center;font-size:12px;font-weight:800}
 #subHud li.ok{opacity:.55;text-decoration:line-through}#subHud li.ok .ck{background:#7ad36b;text-decoration:none}#subHud li.no{opacity:.6;font-style:italic}
-@media(max-width:600px){#subHud{top:130px;width:190px;font-size:12px;padding:8px}}
-#phone{position:absolute;left:14px;bottom:16px;width:220px;height:290px;background:#fff;color:#111;border:8px solid #15121c;border-radius:34px;box-shadow:0 8px 0 #1c0f33,inset 0 0 0 1px #0002;transform:translateY(130%) rotate(-4deg);transition:transform .4s cubic-bezier(.2,1.3,.4,1);overflow:hidden;pointer-events:auto;font:14px/1.3 -apple-system,system-ui,Rubik,sans-serif;display:flex;flex-direction:column}
+@media(max-width:600px){#subHud{top:160px;width:160px;font-size:11px;padding:6px 8px}#subHud .sh{font-size:13px}}
+#phone{position:absolute;left:14px;bottom:16px;width:220px;height:290px;background:#fff;color:#111;border:8px solid #15121c;border-radius:34px;box-shadow:0 8px 0 #1c0f33,inset 0 0 0 1px #0002;transform:translateY(calc(100% + 140px)) rotate(-4deg);transition:transform .4s cubic-bezier(.2,1.3,.4,1);overflow:hidden;pointer-events:auto;font:14px/1.3 -apple-system,system-ui,Rubik,sans-serif;display:flex;flex-direction:column}
 #phone.on{transform:rotate(-2deg)}
 #phone .notch{position:absolute;left:50%;top:6px;width:70px;height:18px;margin-left:-35px;background:#15121c;border-radius:12px}
 #phone .sb{display:flex;justify-content:space-between;padding:6px 16px 0;font-size:12px;font-weight:700}
@@ -168,7 +168,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #touch div{display:flex;gap:10px;pointer-events:auto}
 #touch button{width:66px;height:66px;border-radius:50%;background:#ffffff30;border:3px solid #fff;color:#fff;font:800 22px Rubik,sans-serif;touch-action:none}
 #touch .go{background:var(--pink)}
-@media(max-width:600px){#map{width:110px;height:110px}#phone{bottom:96px;width:190px;height:250px;left:8px}#prompt{bottom:96px;font-size:14px}.brand{font-size:22px}#cash{font-size:22px}}
+@media(max-width:600px){#map{width:100px;height:100px}#phone{bottom:92px;width:150px;height:200px;left:6px;border-width:6px;border-radius:26px;font-size:12px}#phone .hd{padding:6px 0 4px}#phone .av{width:26px;height:26px;font-size:12px}.lab{font-size:11px;padding:2px 7px}.lab.say{font-size:12px;max-width:180px}.lab.villain.say{font-size:13px;max-width:200px}.menu{gap:4px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 120px)}.menu button{min-height:36px;padding:5px 8px;font-size:12px;flex:none}#toast{font-size:13px;padding:7px 12px;max-width:80vw}#prompt{bottom:96px;font-size:14px}.brand{font-size:22px}#cash{font-size:22px}}
 </style>
 <div id="hud" hidden>
  <div class="tl">
@@ -299,7 +299,7 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color('#ffb994');
 scene.fog=new THREE.Fog('#ffb994',140,360);
 const camera=new THREE.PerspectiveCamera(60,1,.5,900);
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.9?68:60;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 scene.add(new THREE.HemisphereLight('#fff1e0','#4a7a5a',.95));
 const sunL=new THREE.DirectionalLight('#fff0dd',.75);sunL.position.set(-80,120,60);scene.add(sunL);
@@ -587,7 +587,7 @@ const labels=[];
 function label(t,p,cls,far){const el=document.createElement('div');el.className='lab '+(cls||'');el.textContent=t;$('#labels').appendChild(el);const L={el,p,far:far||150};labels.push(L);return L}
 label('Castillo de San Marcos',[CX,15,CZ]);label('Bridge of Lions',[-10,12,0]);label('St. Augustine Lighthouse',[LX,33,LZ],220);
 label('St. George Street',[-100,9,-20]);label('Flagler College',[FX,20,FZ]);label('St. Augustine Beach Pier',[150,6,60]);
-label('Taco truck',[80,7,67]);label('Sarbez!',[-42,11,18],'',180);label('R.B. Hunt',[84,11,-78],'',200);label('Skate park',[70,6,22]);label('Municipal Marina',[-20,6,35]);label('DJ & Lindsey Real Estate',[OFX,9,OFZ],'',140);label('Alligator Farm',[56,8,-106],'',160);label('Pub subs',[24,10,42]);label('Downtown',[-120,14,60],220);label('Anastasia Island',[60,14,110],220);
+label('Taco truck',[80,7,67]);label('Sarbez!',[-42,11,18],'',180);label('R.B. Hunt',[84,11,-78],'',200);label('Skate park',[70,6,22]);label('Municipal Marina',[-20,6,35]);label('Alligator Farm',[56,8,-106],'',160);label('Pub subs',[24,10,42]);label('Downtown',[-120,14,60],220);label('Anastasia Island',[60,14,110],220);
 for(const m of MIS)m.lab=label('',[m.x,9,m.z],'m',260);
 function misLabels(){for(const m of MIS){m.lab.el.textContent=(S.done[m.id]?'✓ ':'')+m.n;m.lab.el.classList.toggle('done',!!S.done[m.id])}}
 misLabels();
@@ -695,7 +695,7 @@ function phone(from,msg){const h=hist[from]=(hist[from]||[]).concat(msg).slice(-
  h.slice(0,-1).forEach(m=>{const b=document.createElement('div');b.className='bb';b.textContent=m;th.appendChild(b)});
  const ty=document.createElement('div');ty.className='typ';ty.innerHTML='<i></i><i></i><i></i>';th.appendChild(ty);
  clearTimeout(typT);typT=setTimeout(()=>{ty.remove();const b=document.createElement('div');b.className='bb new';b.textContent=msg;th.appendChild(b)},900);
- $('#phone').classList.add('on');phoneOn=7}
+ $('#phone').classList.add('on');phoneOn=innerWidth<700?4.5:7}
 function unlock(id){if(S.guide[id])return;S.guide[id]=1;save();toast('New in field guide: '+GUIDE.find(g=>g[0]===id)[1])}
 
 /* ---------- Dad's beach radio: an original reggae groove made in code ---------- */
@@ -900,7 +900,7 @@ function qText(){const i=S.qi||0;if(i>=QUEST.length)return['Crew quests','All do
  return[`Crew quest ${i+1} of ${QUEST.length}`,st==='ask'?`${g.n} needs a favor. Find the yellow beam.`:st==='fetch'?`Get ${q.item} from ${q.to.n}.`:`Bring ${q.item} back to ${g.n}.`]}
 function qPanel(title,body,reward,btn,next){paused=true;for(const k in keys)keys[k]=false;$('#pqT').textContent=title;$('#pqB').textContent=body;$('#pqR').textContent=reward||'';$('#pqGo').textContent=btn;qPanelNext=next;$('#pQuest').hidden=false}
 $('#pqGo').onclick=()=>{$('#pQuest').hidden=true;paused=false;if(qPanelNext)qPanelNext();qPanelNext=null};
-function updQuest(dt){const tg=qTarget(),[a,b]=qText();$('#qT').textContent=a;$('#qD').textContent=b;$('#qHud').hidden=mode!=='city';
+function updQuest(dt){const tg=qTarget(),[a,b]=qText();$('#qT').textContent=a;$('#qD').textContent=b;$('#qHud').hidden=mode!=='city'||!!subRun;
  qBeam.visible=!!tg;qLab.off=!tg;if(!tg)return;qBeam.position.set(tg[0],18,tg[1]);qBeam.material.opacity=.22+Math.sin(T*3)*.08;
  const i=S.qi||0,q=QUEST[i],st=S.qs||'ask';qLab.p=[tg[0],st==='fetch'?8:8.5,tg[1]];qLab.el.textContent=st==='fetch'?'Get '+q.item:st==='ask'?'Favor!':'Return '+q.item;
  if(paused||mode!=='city'||subRun)return;
@@ -933,7 +933,7 @@ function honk(){if(!S.owned.horn||mode!=='city'||paused)return;initAudio();
 function updateCam(dt){
  if(mode==='title'){const a=T*.07;camera.position.set(-10+Math.cos(a)*130,65,Math.sin(a)*130);camera.lookAt(-10,0,0);return}
  const fx=Math.sin(P.h),fz=Math.cos(P.h);
- const cb=P.veh==='walk'?10:15,ch=P.veh==='walk'?6:9;camPos.set(P.x-fx*cb,ch,P.z-fz*cb);camera.position.lerp(camPos,1-Math.exp(-dt*4));
+ const port=camera.aspect<.9,cb=(P.veh==='walk'?10:15)*(port?1.55:1),ch=(P.veh==='walk'?6:9)*(port?1.3:1);camPos.set(P.x-fx*cb,ch,P.z-fz*cb);camera.position.lerp(camPos,1-Math.exp(-dt*4));
  camLook.set(P.x+fx*6,1.5,P.z+fz*6);camera.lookAt(camLook)}
 function animateWorld(dt){
  cart.position.set(P.x,.5+(S.owned.tires?.4:0),P.z);cart.rotation.y=P.h;
@@ -968,7 +968,21 @@ function animateWorld(dt){
  lukeLab.p=[wild.x,5.5,wild.z];lukeLab.off=!lukeLoose;
 }
 const v3=new THREE.Vector3();
-function updateLabels(){const w=innerWidth,h=innerHeight;for(const L of labels){const d=Math.hypot(L.p[0]-P.x,L.p[2]-P.z);v3.set(L.p[0],L.p[1],L.p[2]).project(camera);const vis=mode==='city'&&!L.off&&v3.z<1&&d<L.far&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;L.el.style.display=vis?'block':'none';if(vis)L.el.style.transform=`translate(${(v3.x+1)/2*w}px,${(1-v3.y)/2*h}px) translate(-50%,-100%)`}}
+const LPRI=L=>{const c=L.el.className;return c.includes('quest')?0:c.includes('say')?1:c.includes('villain')?2:c.includes(' m')?3:c.includes('npc')?4:c.includes('boss')?5:c.includes('door')?6:7};
+const LMAX=[600,40,70,90,32,32,14,60],LMAXM=[600,30,45,70,22,22,10,35];
+function updateLabels(){const w=innerWidth,h=innerHeight,mob=w<700||h<500,cap=mob?6:12;const cand=[];
+ let sign=null;if(Math.hypot(MQ.x-P.x,MQ.z-P.z)<60){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,ok=true;for(const [dx,dy] of[[-6.3,5.5],[6.3,5.5],[-6.3,14.9],[6.3,14.9]]){v3.set(MQ.x+dx,dy,MQ.z).project(camera);if(v3.z>1){ok=false;break}const sx=(v3.x+1)/2*w,sy=(1-v3.y)/2*h;x0=Math.min(x0,sx);y0=Math.min(y0,sy);x1=Math.max(x1,sx);y1=Math.max(y1,sy)}if(ok)sign=[x0-8,y0-8,x1+8,y1+8]}
+ for(const L of labels){if(mode!=='city'||L.off){L.el.style.display='none';continue}
+  const pr=LPRI(L),d=Math.hypot(L.p[0]-P.x,L.p[2]-P.z);if(d>Math.min(L.far,(mob?LMAXM:LMAX)[pr])){L.el.style.display='none';continue}
+  v3.set(L.p[0],L.p[1],L.p[2]).project(camera);if(v3.z>=1||Math.abs(v3.x)>1.05||Math.abs(v3.y)>1.05){L.el.style.display='none';continue}
+  cand.push({L,pr,d,sx:(v3.x+1)/2*w,sy:(1-v3.y)/2*h})}
+ cand.sort((a,b)=>a.pr-b.pr||a.d-b.d);const placed=[];let n=0;
+ for(const c2 of cand){const L=c2.L;if(L.el.textContent!==L.txt){L.txt=L.el.textContent;L.wh=null}
+  if(!L.wh){L.el.style.display='block';L.el.style.transform='translate(-9999px,0)';L.wh=[L.el.offsetWidth,L.el.offsetHeight]}
+  const r=[c2.sx-L.wh[0]/2-3,c2.sy-L.wh[1]-3,c2.sx+L.wh[0]/2+3,c2.sy+3];
+  const hitR=q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1];
+  if(n>=cap&&c2.pr>0||placed.some(hitR)||(sign&&c2.pr>0&&hitR(sign))){L.el.style.display='none';continue}
+  placed.push(r);n++;L.el.style.display='block';L.el.style.transform=`translate(${c2.sx}px,${c2.sy}px) translate(-50%,-100%)`}}
 
 /* minimap */
 const mcv=$('#map'),mx=mcv.getContext('2d');
