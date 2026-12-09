@@ -117,6 +117,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <style>
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
+#bMenu{display:none}
 #hud .tl{position:absolute;left:max(12px,env(safe-area-inset-left));top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .chip{background:#1c0f33d9;border:2px solid #ffffff33;border-radius:14px;padding:6px 12px;pointer-events:auto}
 .brand{font:400 28px/1 Anton,Impact,sans-serif;background:linear-gradient(180deg,#fff,#ff9b3d 70%,#ff3d7f);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -164,6 +165,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .lab.quest{background:#ffd35a;color:#1c0f33;font-size:14px;box-shadow:0 3px 0 #1c0f33;white-space:normal;width:max-content;max-width:220px;text-align:center}
 .lab.npc{background:#14b8c4;color:#0b2a30}
 .lab.say{background:#fff;color:#1c0f33;white-space:normal;width:max-content;max-width:230px;text-align:center;box-shadow:0 3px 0 #1c0f33;font-size:14px}
+@media(max-width:600px){
+ #hud .tl{left:8px;top:8px;gap:6px}
+ #hud .chip{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:12px}
+ #hud .chip img{height:28px!important}#cash{font-size:18px!important}#who{display:none}#mph{font-size:11px;margin-left:2px}
+ #bMenu{display:block;pointer-events:auto;background:#1c0f33d9;color:#fff;border:2px solid #ffffff44;border-radius:12px;padding:6px 14px;min-height:36px;font-weight:700;font-size:13px}
+ #menuRow{display:none!important}
+ #menuRow.open{display:flex!important;flex-direction:column;gap:6px;position:absolute;top:96px;left:0;max-width:none;overflow:visible;background:#1c0f33ee;padding:8px;border-radius:14px;box-shadow:0 6px 0 #000}
+ #menuRow.open button{min-height:40px;font-size:14px;text-align:left}
+ #map{width:88px!important;height:88px!important;top:8px;right:8px;border-width:3px}
+ #qHud{top:102px!important;left:auto!important;right:8px;max-width:62vw!important;width:auto!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;padding:4px 9px!important}
+ #subHud{top:104px!important;right:8px!important;width:150px!important}
+}
 #touch{position:fixed;inset:auto 0 0 0;z-index:6;display:flex;justify-content:space-between;padding:0 14px 18px;pointer-events:none}
 #touch div{display:flex;gap:10px;pointer-events:auto}
 #touch button{width:66px;height:66px;border-radius:50%;background:#ffffff30;border:3px solid #fff;color:#fff;font:800 22px Rubik,sans-serif;touch-action:none}
@@ -173,7 +186,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="hud" hidden>
  <div class="tl">
   <div class="chip"><img src="logo-sm.webp" alt="JTA6" style="height:40px;width:auto;vertical-align:middle"> <span id="cash">$0</span><div id="who" style="font-size:13px;font-weight:600"></div><div id="mph">0 mph</div></div>
-  <div class="menu"><button id="bMis">Missions</button><button id="bGuide">Field guide</button><button id="bShop">Garage</button><button id="bRide">Skateboard</button><button id="bSnd">Sound on</button><button id="bHonk" hidden>Honk</button></div>
+  <button id="bMenu" aria-expanded="false">Menu</button><div class="menu" id="menuRow"><button id="bMis">Missions</button><button id="bGuide">Field guide</button><button id="bShop">Garage</button><button id="bRide">Skateboard</button><button id="bSnd">Sound on</button><button id="bHonk" hidden>Honk</button></div>
  </div>
  <canvas id="map" width="300" height="300"></canvas>
  <div id="prompt" hidden></div>
@@ -1013,7 +1026,9 @@ function renderShop(){$('#shopList').innerHTML=SHOP.slice().sort((p,q)=>p.c-q.c)
 $('#shopList').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=SHOP.find(s=>s.id===b.dataset.buy);if(S.cash<i.c)return;S.cash-=i.c;S.owned[i.id]=1;save();updHUD();buildCart();buildSkate();rebuildLukes();honkBtn();renderShop();$('#bRide').textContent=VNAME[nextVeh()];if(b.dataset.buy==='walk')toast('Walking mode unlocked! Tap the Ride button until it says Walk.')});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{b.closest('.panel').hidden=true;paused=false}));
 $('#bMis').onclick=()=>openPanel('pMis');$('#bGuide').onclick=()=>openPanel('pGuide');$('#phone').addEventListener('click',()=>{phoneOn=0;$('#phone').classList.remove('on')});
-$('#bShop').onclick=()=>openPanel('pShop');$('#winGo').onclick=()=>{$('#pWin').hidden=true;const t=$('#teaser');t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'));setTimeout(()=>t.classList.remove('on'),4200);setTimeout(()=>{paused=false},5400)};
+$('#bShop').onclick=()=>openPanel('pShop');
+$('#bMenu').onclick=()=>{const m=$('#menuRow'),o=m.classList.toggle('open');$('#bMenu').setAttribute('aria-expanded',o);$('#bMenu').textContent=o?'Close':'Menu'};
+$('#menuRow').addEventListener('click',e=>{if(e.target.closest('button')&&innerWidth<=600){$('#menuRow').classList.remove('open');$('#bMenu').textContent='Menu';$('#bMenu').setAttribute('aria-expanded',false)}});$('#winGo').onclick=()=>{$('#pWin').hidden=true;const t=$('#teaser');t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'));setTimeout(()=>t.classList.remove('on'),4200);setTimeout(()=>{paused=false},5400)};
 $('#bHonk').onclick=honk;
 $('#bSnd').textContent=S.mute?'Sound off':'Sound on';$('#bSnd').onclick=()=>{S.mute=!S.mute;save();initAudio();$('#bSnd').textContent=S.mute?'Sound off':'Sound on'};
 $('#bRide').onclick=()=>{if(mode==='city'&&!paused)setVeh(nextVeh())};
