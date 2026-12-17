@@ -186,7 +186,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="hud" hidden>
  <div class="tl">
   <div class="chip"><img src="logo-sm.webp" alt="JTA6" style="height:40px;width:auto;vertical-align:middle"> <span id="cash">$0</span><div id="who" style="font-size:13px;font-weight:600"></div><div id="mph">0 mph</div></div>
-  <button id="bMenu" aria-expanded="false">Menu</button><div class="menu" id="menuRow"><button id="bWorlds" hidden>Worlds</button><button id="bMis">Missions</button><button id="bGuide">Field guide</button><button id="bShop">Garage</button><button id="bRide">Skateboard</button><button id="bSnd">Sound on</button><button id="bHonk" hidden>Honk</button></div>
+  <button id="bMenu" aria-expanded="false">Menu</button><div class="menu" id="menuRow"><button id="bWorlds" hidden>Worlds</button><button id="bMis">Missions</button><button id="bGuide">Field guide</button><button id="bShop">Garage</button><button id="bRide">Skateboard</button><button id="bBoom" hidden>Boombox: Hip hop</button><button id="bSnd">Sound on</button><button id="bHonk" hidden>Honk</button></div>
  </div>
  <canvas id="map" width="300" height="300"></canvas>
  <div id="prompt" hidden></div>
@@ -591,13 +591,13 @@ function person(o){const g=new THREE.Group(),s=o.scale||1,lc=o.dress?o.skin:(o.l
 function setLukeVis(v){if(luke)luke.visible=v;if(lukeS)lukeS.visible=v;if(typeof lukeW!=='undefined'&&lukeW)lukeW.visible=v&&P.veh==='walk'}
 let lukeS=null;
 function buildCart(){while(cart.children.length)cart.remove(cart.children[0]);
- const g=S.owned.gators,body=g?'#fa4616':'#f6f6f0',roof=g?'#0021a5':'#ffffff';
+ const g=S.owned.gators,body=S.owned.gold?'#e8b923':g?'#fa4616':'#f6f6f0',roof=S.owned.gold?'#ffd35a':g?'#0021a5':'#ffffff';
  box(3.2,1,4.6,body,0,1.1,0,cart);box(3.2,1.1,1.3,body,0,1.9,1.75,cart);
  box(2.8,.5,1.3,'#2b2b3a',0,1.85,-.45,cart);box(2.8,1.3,.3,'#2b2b3a',0,2.45,-1.1,cart);
  for(const a of[-1,1])for(const b of[1.1,-1.9])cyl(.08,.08,2.8,'#ddd',a*1.45,3,b,cart,6);
  box(3.5,.25,4.1,roof,0,4.45,-.4,cart);
- for(const a of[-1,1])for(const b of[-1.5,1.5]){const rT=S.owned.tires?.95:.55;cyl(rT,rT,S.owned.tires?.7:.45,'#1a1a1a',a*(S.owned.tires?1.85:1.62),.55,b,cart,14).rotation.z=Math.PI/2;if(S.owned.tires)cyl(.35,.35,.72,'#ffd35a',a*1.85,.55,b,cart,10).rotation.z=Math.PI/2}
- box(.9,1.1,.6,'#14b8c4',.65,2.65,-.45,cart);sph(.4,'#f1c7a4',.65,3.55,-.45,cart);box(.8,.3,.8,'#f2d16b',.65,3.9,-.5,cart);box(.8,.35,.2,'#f2d16b',.65,3.75,-.85,cart);
+ for(const a of[-1,1])for(const b of[-1.5,1.5]){const rT=S.owned.tires?.95:.55,hz=S.owned.hover?0:Math.PI/2;cyl(rT,rT,S.owned.tires?.7:.45,'#1a1a1a',a*(S.owned.tires?1.85:1.62),.55,b,cart,14).rotation.z=hz;if(S.owned.tires)cyl(.35,.35,.72,'#ffd35a',a*1.85,.55,b,cart,10).rotation.z=hz}
+ box(.9,1.1,.6,S.owned.nick?'#0077c0':'#14b8c4',.65,2.65,-.45,cart);if(S.owned.nick){box(.92,.12,.62,'#111111',.65,2.25,-.45,cart);box(.12,.35,.05,'#ffffff',.55,2.75,-.77,cart);box(.12,.35,.05,'#ffffff',.78,2.75,-.77,cart)}sph(.4,'#f1c7a4',.65,3.55,-.45,cart);box(.8,.3,.8,'#f2d16b',.65,3.9,-.5,cart);box(.8,.35,.2,'#f2d16b',.65,3.75,-.85,cart);
  for(const s of[-1,1])box(.1,.1,.06,'#2f7fe0',.65+s*.14,3.6,-.07,cart);
  cyl(.4,.4,.1,'#222',.65,2.9,.55,cart,14).rotation.x=1.1;
  {const bw=new THREE.Group();bw.position.set(.7,2.0,-1.75);cart.add(bw);
@@ -614,6 +614,15 @@ function buildCart(){while(cart.children.length)cart.remove(cart.children[0]);
  cart.userData.glow=null;cart.userData.flag=null;
  if(S.owned.glow){const gl=new THREE.Mesh(new THREE.PlaneGeometry(4.4,6.2),new THREE.MeshBasicMaterial({color:'#ff3d7f',transparent:true,opacity:.6,depthWrite:false}));gl.rotation.x=-Math.PI/2;gl.position.y=.06;cart.add(gl);cart.userData.glow=gl}
  if(S.owned.flag){cyl(.05,.05,2.4,'#dddddd',-1.5,5.7,-2.2,cart,6);const fg=new THREE.Group();fg.position.set(-1.5,6.5,-2.2);cart.add(fg);box(1.5,.9,.05,'#0077c0',.75,0,0,fg);box(1.5,.18,.06,'#111111',.75,-.2,0,fg);cart.userData.flag=fg}
+ cart.userData.lights=null;cart.userData.disco=null;cart.userData.boom=null;cart.userData.tail=null;
+ if(S.owned.lights){const L=[];const C=['#ff3d3d','#7ad36b','#ffd35a','#2f7fe0','#ff7ad9'];let k=0;for(let x=-1.7;x<=1.71;x+=.425)for(const z of[-2.45,1.65]){const m=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),new THREE.MeshBasicMaterial({color:C[k%5]}));m.position.set(x,4.3,z);m.userData.c=C[k%5];m.userData.i=k++;cart.add(m);L.push(m)}for(let z=-2.0;z<=1.3;z+=.45)for(const x of[-1.75,1.75]){const m=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),new THREE.MeshBasicMaterial({color:C[k%5]}));m.position.set(x,4.3,z);m.userData.c=C[k%5];m.userData.i=k++;cart.add(m);L.push(m)}cart.userData.lights=L}
+ if(S.owned.antlers){for(const s of[-1,1]){const a=cyl(.07,.09,1.2,'#7a4a22',s*1.1,5.1,1,cart,6);a.rotation.z=-s*.35;for(const t of[0,1]){const b=cyl(.05,.05,.5,'#7a4a22',s*(1.25+t*.15),5.25+t*.3,1,cart,6);b.rotation.z=s*.8}}add(new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),neon('#ff2020')),0,1.9,2.45,cart)}
+ if(S.owned.shark){const f=new THREE.Mesh(new THREE.ConeGeometry(.6,1.5,3),mat('#7f8c99'));f.scale.z=.25;f.position.set(0,3.2,1.75);cart.add(f)}
+ if(S.owned.dino){[.5,.9,1.3,1.6,1.4,1.0,.6].forEach((h,i)=>{box(.12,h,.45,i%2?'#ff9b3d':'#14b8c4',0,4.58+h/2,-2.0+i*.5,cart)})}
+ if(S.owned.disco){const d=new THREE.Group();cyl(.02,.02,.4,'#999',0,4.1,.2,cart,4);const ball=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),new THREE.MeshLambertMaterial({color:'#dfe6ee',flatShading:true,emissive:'#333333'}));d.add(ball);for(let i=0;i<8;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.02),neon(['#ff3d7f','#ffd35a','#14b8c4','#c77dff'][i%4]));const a=i/8*Math.PI*2;t.position.set(Math.cos(a)*.3,(i%2-.5)*.2,Math.sin(a)*.3);t.lookAt(0,0,0);d.add(t)}d.position.set(0,3.75,.2);cart.add(d);cart.userData.disco=d}
+ if(S.owned.lego){[['#d8263b',-.9],['#2f7fe0',-.45],['#3aa45a',0]].forEach(([col,x])=>{box(.22,.22,.14,col,x,2.6,2.0,cart);box(.24,.08,.16,'#333',x,2.47,2.0,cart);cyl(.1,.1,.18,'#ffd35a',x,2.81,2.0,cart,10);box(.08,.06,.12,'#333',x,2.93,2.0,cart)})}
+ if(S.owned.boom){const b=new THREE.Group();box(1.6,.8,.4,'#222',0,0,0,b);for(const x of[-.5,.5]){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.05,14),mat('#555'));sp.rotation.x=Math.PI/2;sp.position.set(x,0,-.22);b.add(sp);const c2=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.06,10),neon('#ff3d7f'));c2.rotation.x=Math.PI/2;c2.position.set(x,0,-.24);b.add(c2)}box(1,.08,.08,'#999',0,.5,0,b);b.position.set(0,2.2,-2.45);cart.add(b);cart.userData.boom=b}
+ if(S.owned.tail){const t=new THREE.Group();for(let i=0;i<5;i++){const seg=box(.6-i*.1,.35-i*.05,.6,'#3a7d44',0,0,-i*.55,t);for(const s of[-1,1])if(i<4)box(.08,.12,.15,'#2a5a30',s*.15,.22-i*.03,-i*.55,t)}t.position.set(0,1.1,-2.6);cart.add(t);cart.userData.tail=t}
  if(S.owned.treats){cyl(.2,.2,.42,'#e8f4f8',-1.15,1.85,1.2,cart,10);for(let i=0;i<4;i++)sph(.07,'#c47a3a',-1.15+(i%2-.5)*.12,1.75+Math.floor(i/2)*.1,1.2,cart);cyl(.21,.21,.06,'#ff3d7f',-1.15,2.08,1.2,cart,10)}
 }
 buildCart();
@@ -689,7 +698,19 @@ const GUIDE=[
  ['citrus','Betta fish (Citrus)','Jude\'s own fish. He is a red, pink and teal betta with big flowing fins. Bettas can gulp air from the surface thanks to a special "labyrinth" organ, and males build bubble nests.','Riding along in his bowl on the back of the golf cart'],
  ['gator','American alligator','Florida has more than a million of them. The Alligator Farm on Anastasia Island opened in 1893.','Feed the gators at the Alligator Farm'],
  ['meg','Megalodon tooth','Fossil teeth from a giant prehistoric shark turn up in Florida.','Find all 5 shark teeth on the beach']];
-const SHOP=[{id:'cape',n:"Luke's superhero cape",d:'A red cape with a gold collar. Margaux approved.',c:25},{id:'treats',n:'Treat jar',d:'Luke escapes way less often. Way less. Not never.',c:40},{id:'horn',n:'Gator chomp horn',d:'Press H or tap Honk to honk. CHOMP CHOMP.',c:15},{id:'glow',n:'Neon underglow',d:'A pink glow under the golf cart. Night mode, day mode, always mode.',c:35},{id:'tires',n:'Monster tires',d:'Giant yellow-rim wheels. The cart sits way up high.',c:50},{id:'flag',n:"Dad's game-day flag",d:'Blue and black flag that flaps on the roof. Go Magic!',c:20},{id:'bubbles',n:'Bubble machine',d:'Bubbles float off the cart everywhere you go.',c:30},{id:'castle',n:"Citrus's castle",d:'A tiny castle for his bowl, with pink tower tops.',c:20},{id:'rainbow',n:'Rainbow skateboard',d:'Swaps the Magic-blue deck for rainbow stripes.',c:25},{id:'walk',n:'Walking mode',d:'Hop out and walk anywhere. Luke tags along on foot. Unlocks a Walk option on the Ride button.',c:15},{id:'shades',n:"Luke's sunglasses",d:'Cool dog, cooler shades.',c:20},{id:'board',n:'Surfboard rack',d:'Board on the roof at all times.',c:30},{id:'gators',n:'Gators paint job',d:'Orange and blue. Chomp chomp.',c:40},{id:'turbo',n:'Turbo motor',d:'Way faster golf cart.',c:75}];
+const SHOP=[{id:'cape',n:"Luke's superhero cape",d:'A red cape with a gold collar. Margaux approved.',c:25},{id:'treats',n:'Treat jar',d:'Luke escapes way less often. Way less. Not never.',c:40},{id:'horn',n:'Gator chomp horn',d:'Press H or tap Honk to honk. CHOMP CHOMP.',c:15},{id:'glow',n:'Neon underglow',d:'A pink glow under the golf cart. Night mode, day mode, always mode.',c:35},{id:'tires',n:'Monster tires',d:'Giant yellow-rim wheels. The cart sits way up high.',c:50},{id:'flag',n:"Dad's game-day flag",d:'Blue and black flag that flaps on the roof. Go Magic!',c:20},{id:'bubbles',n:'Bubble machine',d:'Bubbles float off the cart everywhere you go.',c:30},{id:'castle',n:"Citrus's castle",d:'A tiny castle for his bowl, with pink tower tops.',c:20},{id:'rainbow',n:'Rainbow skateboard',d:'Swaps the Magic-blue deck for rainbow stripes.',c:25},{id:'walk',n:'Walking mode',d:'Hop out and walk anywhere. Luke tags along on foot. Unlocks a Walk option on the Ride button.',c:15},{id:'shades',n:"Luke's sunglasses",d:'Cool dog, cooler shades.',c:20},{id:'board',n:'Surfboard rack',d:'Board on the roof at all times.',c:30},{id:'gators',n:'Gators paint job',d:'Orange and blue. Chomp chomp.',c:40},{id:'turbo',n:'Turbo motor',d:'Way faster golf cart.',c:75},
+ {id:'lights',n:'Holiday string lights',d:'Blinking lights all around the roof. Every day is Christmas Eve.',c:20},
+ {id:'antlers',n:'Reindeer antlers',d:'Antlers on the roof and a glowing red nose on the front. Rudolph who?',c:25},
+ {id:'shark',n:'Shark fin hood',d:'A great white fin on the hood. Future marine biologist vibes.',c:30},
+ {id:'dino',n:'Spinosaurus sail',d:'A giant Spinosaurus back-sail on the roof. The Rock & Gem guy would approve.',c:45},
+ {id:'disco',n:'Disco ball',d:'Hangs from the roof and spins. Logan & Lawson will start dancing immediately.',c:35},
+ {id:'nick',n:'Nick Anderson #25 jersey',d:"Jude rides in a Magic #25 jersey. Dad's favorite player of all time.",c:25},
+ {id:'lego',n:'LEGO crew',d:'Three LEGO minifigs ride on the dashboard. They are very brave.',c:20},
+ {id:'boom',n:'Boombox',d:'A giant boombox on the back that bumps to the beat.',c:30},
+ {id:'tail',n:'Gator tail',d:'A big green gator tail out the back that wags. Maximo would be proud.',c:35},
+ {id:'confetti',n:'Confetti cannon',d:'Colorful confetti puffs fly off the cart everywhere you go.',c:40},
+ {id:'hover',n:'Hover mode',d:'The golf cart FLOATS. Wheels flip sideways like a hover car. Clay built it.',c:100},
+ {id:'gold',n:'Solid gold paint',d:'The whole golf cart, gold. The flashiest cart in Florida.',c:150}];
 const TEXTS=[
  ["Mom", "Grabbing you a Jaguars Special. LET'S GO, right?"],["Mom", "Tell Eddie I said no more surfboards. He'll know."],["Mom", "Margaux has been drawing in her bed for 6 hours. Please check if she's alive."],["Dad", "Nick Anderson wore number 25. I'm wearing it today. Obviously."],["Dad", "Nick the Quick! First Magic draft pick ever. 1989. Write that down."],["Dad", "In '95 Nick Anderson stole the ball from Michael Jordan. I still talk about it. Every day."],["Margaux", "Do not come in my room. I'm drawing. (It's Wonder Woman. Obviously.)"],["Margaux", "Wonder Woman's lasso makes people tell the truth. Who ate my snack, Jude?"],["Margaux", "I drew you as a superhero. Your power is yelling LET'S GO."],["Graham", "LET'S GO? That's my line. Okay fine, it's your line."],["Dax", "You say LET'S GO, I say HEAT CULTURE. Same energy."],
  ["Mom", "Reminder: Luke is not allowed in Sarbez!"],["Mom", "Who left the golf cart keys in the fridge?"],["Mom", "If you see a dolphin, send me a picture. Do not fall in."],["Mom", "Dinner vote: tacos or Hawaiian pizza? (It's tacos.)"],["Mom", "Do not let Dad buy surfboard number ten."],["Mom", "Read 20 minutes, then skate. That's the deal."],["Mom", "Citrus looks hungry. Citrus always looks hungry."],["Dad", "NBA fact: the Lakers started in Minneapolis. Land of lakes. That's the name."],["Dad", "NBA fact: the Jazz started in New Orleans. Utah is not known for jazz."],["Dad", "NBA fact: Steph Curry's dad Dell played in the NBA too."],["Dad", "NBA fact: Dirk Nowitzki is 7 feet tall and shot like a guard."],["Dad", "Magic fact: Shaq and Penny on the same team. Best duo ever. No questions."],["Dad", "E-bike battery at 4%. Send help. And a sub."],["Dad", "Surf report: 2 to 3 feet and glassy. I may be 'busy' tomorrow."],["Margaux", "Storm is the best X-Men leader. I said what I said."],["Margaux", "Rogue's powers would make hugging Luke impossible. Tragic."],["Margaux", "The Human Torch would be useless at the beach. Think about it."],["Margaux", "Nightcrawler can teleport. He would never miss the bus."],["Margaux", "The Silver Surfer would love Dad's 9 surfboards."],["Margaux", "I'm drawing a comic about Heather. Guess who the villain is."],["Clay", "RB Hunt Robotics update: our bot drove in a straight line. Historic."],["Clay", "Need a LEGO Technic gear? I have about 400."],["Graham", "Did 100 pushups. Then 100 more. Then a nap."],["Dax", "HEAT CULTURE. Look it up."],["Dax", "Ran to the pier and back. Twice. Your move."],["Logan", "Lawson learned a cartwheel 🤸‍♀️🤸‍♀️ she's unstoppable 😤✨"],["Logan", "we're doing a dance at the tree lighting 🎄💃💃 come watch!!! 🥹"],["Lawson", "Logan said I can be the lead dancer today 👑"],["Luke", "woof (translation: I saw a squirrel and made a choice)"],["Luke", "bork (translation: the taco was worth it)"],["Citrus", "blub (translation: tap the glass one more time. I dare you)"],["Coach Curtis", "Free throws before you leave practice. Ten in a row."],["Coach Curtis", "Good hustle today, Jude. Defense was locked in."],
@@ -752,11 +773,35 @@ function unlock(id){if(S.guide[id])return;S.guide[id]=1;save();toast('New in fie
 let AC=null,radioG=null,noiseBuf=null,nextT=0,step=0;
 function initAudio(){if(AC){AC.resume&&AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;radioG=AC.createGain();radioG.gain.value=0;radioG.connect(lp);lp.connect(AC.destination);
  noiseBuf=AC.createBuffer(1,Math.floor(AC.sampleRate*.25),AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nextT=AC.currentTime+.2}catch(e){AC=null}}
-function tone(f,t,dur,type,v,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(radioG);o.start(t);o.stop(t+dur+.05)}
-function nz(t,dur,v,hp){const b=AC.createBufferSource();b.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type='highpass';fl.frequency.value=hp;const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);b.connect(fl);fl.connect(g);g.connect(radioG);b.start(t);b.stop(t+dur+.02)}
+function tone(f,t,dur,type,v,f2,dst){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dst||radioG);o.start(t);o.stop(t+dur+.05)}
+function nz(t,dur,v,hp,dst){const b=AC.createBufferSource();b.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type='highpass';fl.frequency.value=hp;const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);b.connect(fl);fl.connect(g);g.connect(dst||radioG);b.start(t);b.stop(t+dur+.02)}
 const CHD=[[261.63,329.63,392],[349.23,440,523.25],[392,493.88,587.33],[349.23,440,523.25]],BAS=[65.41,87.31,98,87.31];
+/* ---------- Jude's boombox: original hip hop + rock n roll beats made in code ---------- */
+let boomG=null,gtr=null,nextB=0,bstep=0;
+const BOOM_ST=['Off','Hip hop','Rock'],SONGS=[[],['Golf Cart Cypher','Bridge of Lions Bounce','Jaguars Special (Remix)','Dude, Where\'s Luke?'],['Highway A1A','Luke Ran Away Again','Shark Tooth Shuffle','Surf Surf Surf (Live)']];
+function boomInit(){if(!AC||boomG)return;boomG=AC.createGain();boomG.gain.value=0;boomG.connect(AC.destination);gtr=AC.createWaveShaper();const cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*6)}gtr.curve=cv;const gg=AC.createGain();gg.gain.value=.35;gtr.connect(gg);gg.connect(boomG)}
+function boomTick(){if(!AC)return;boomInit();const st=S.owned.boom?(S.boomSt??1):0,v=(mode==='city'&&!S.mute&&st&&!paused)?.4:0;boomG.gain.setTargetAtTime(v,AC.currentTime,.15);
+ if(nextB<AC.currentTime)nextB=AC.currentTime+.05;
+ const dt=st===2?60/140/4:60/90/4;
+ while(nextB<AC.currentTime+.25){if(v>0){const t=nextB,bar=Math.floor(bstep/16)%4,i=bstep%16;
+   if(st===1){const BAS=[55,43.65,73.42,41.2],CH=[[220,261.63,329.63,392],[174.61,220,261.63,329.63],[146.83,174.61,220,261.63],[164.81,207.65,246.94,293.66]];
+    if(i===0||i===7||i===10)tone(130,t,.35,'sine',1,40,boomG);
+    if(i===4||i===12){nz(t,.18,.5,1800,boomG);tone(200,t,.08,'triangle',.25,120,boomG)}
+    if(i%2===0)nz(t,.04,i===14?.18:.1,8000,boomG);
+    if(i===0||i===7||i===10)tone(BAS[bar],t,.4,'sine',.6,null,boomG);
+    if(i===0||i===8)CH[bar].forEach(f=>tone(f,t,.55,'triangle',.05,null,boomG));
+    if(bar===3&&(i===12||i===14))tone(659.25-(i-12)*60,t,.15,'square',.03,null,boomG)}
+   else{const R=[82.41,98,110,98];const r=R[bar];
+    if(i===0||i===8||i===10)tone(140,t,.25,'sine',1,45,boomG);
+    if(i===4||i===12){nz(t,.2,.55,1500,boomG);tone(190,t,.1,'triangle',.3,110,boomG)}
+    if(i%2===0)nz(t,.035,.12,7000,boomG);
+    if(i%2===0&&!(bar===3&&i>=12)){[r,r*1.5,r*2].forEach(f=>tone(f,t,i%4===0?.2:.1,'sawtooth',.25,null,gtr));tone(r/2,t,.2,'sine',.4,null,boomG)}
+    if(bar===3&&i>=12){const L=[329.63,392,440,493.88];tone(L[i-12],t,.1,'sawtooth',.2,null,gtr)}
+    if(i===0&&bar===0)nz(t,.6,.15,5000,boomG)}}
+  nextB+=dt;bstep++}}
+function boomBtn(){const b=$('#bBoom');if(!b)return;b.hidden=!S.owned.boom;b.textContent='Boombox: '+BOOM_ST[S.owned.boom?(S.boomSt??1):0]}
 function radioTick(){if(!AC)return;const d=NPC.find(n=>n.id==='dad'),dist=Math.hypot(d.x-P.x,d.z-P.z);
- const v=(mode==='city'&&!S.mute)?Math.pow(Math.max(0,1-dist/55),1.4)*.55:0;radioG.gain.setTargetAtTime(v,AC.currentTime,.3);
+ const v=(mode==='city'&&!S.mute&&curWorld==='aug')?Math.pow(Math.max(0,1-dist/55),1.4)*.55:0;radioG.gain.setTargetAtTime(v,AC.currentTime,.3);
  if(nextT<AC.currentTime)nextT=AC.currentTime+.05;const e=.39;
  while(nextT<AC.currentTime+.25){if(v>.003){const t=nextT,bar=Math.floor(step/8)%4,i=step%8,ch=CHD[bar],r=BAS[bar];
    nz(t,.035,i%2?.12:.06,7000);
@@ -990,9 +1035,10 @@ function updateCam(dt){
 function animateWorld(dt){
  cart.position.set(P.x,.5+(S.owned.tires?.4:0)+(W&&W.hop?P.jy:0),P.z);if(W)animWorldX(dt);cart.rotation.y=P.h;
  if(cart.userData.glow)cart.userData.glow.material.opacity=.45+Math.sin(T*4)*.2;
+ {const u=cart.userData;if(u.lights){const ph=Math.floor(T*3);for(const m of u.lights)m.material.color.set((m.userData.i+ph)%3===0?'#ffffff':m.userData.c)}if(u.disco)u.disco.rotation.y+=dt*2;if(u.boom){const k=1+Math.abs(Math.sin(T*8))*.08;u.boom.scale.set(k,k,k)}if(u.tail)u.tail.rotation.y=Math.sin(T*(Math.abs(P.v)>1?9:3))*.35;if(S.owned.hover)cart.position.y+=.9+Math.sin(T*3)*.15}
  if(cart.userData.flag)cart.userData.flag.rotation.y=Math.sin(T*6)*.35;
- if(S.owned.bubbles&&mode==='city'){bubT-=dt;if(bubT<=0){bubT=.18;const b=bubbles.find(q=>!q.visible);if(b){b.visible=true;b.position.set(cart.position.x+(Math.random()-.5)*2.5,3+Math.random(),cart.position.z+(Math.random()-.5)*2.5);b.userData.life=3;b.scale.setScalar(.6+Math.random()*.8)}}}
- for(const b of bubbles)if(b.visible){b.userData.life-=dt;b.position.y+=dt*1.2;b.position.x+=Math.sin(T*2+b.id)*dt*.6;b.material.opacity=Math.max(0,b.userData.life/3)*.55;if(b.userData.life<=0)b.visible=false}
+ if((S.owned.bubbles||S.owned.confetti)&&mode==='city'){bubT-=dt;if(bubT<=0){bubT=.18;const b=bubbles.find(q=>!q.visible);if(b){b.visible=true;const cf=S.owned.confetti&&(!S.owned.bubbles||Math.random()<.5);b.material.color.set(cf?['#ff3d7f','#ffd35a','#14b8c4','#7ad36b','#c77dff','#ff9b3d'][Math.floor(Math.random()*6)]:'#dff7ff');b.userData.cf=cf;b.position.set(cart.position.x+(Math.random()-.5)*2.5,3+Math.random(),cart.position.z+(Math.random()-.5)*2.5);b.userData.life=3;b.scale.setScalar(.6+Math.random()*.8)}}}
+ for(const b of bubbles)if(b.visible){b.userData.life-=dt;b.position.y+=dt*1.2;b.position.x+=Math.sin(T*2+b.id)*dt*.6;b.material.opacity=Math.max(0,b.userData.life/3)*(b.userData.cf?.95:.55);if(b.userData.life<=0)b.visible=false}
  walkG.position.set(P.x,.5,P.z);walkG.rotation.y=P.h;{const sw=Math.abs(P.v)>.5?Math.sin(T*10)*.7:0;judeW.userData.aL.rotation.x=sw;judeW.userData.aR.rotation.x=-sw;judeW.position.y=Math.abs(P.v)>.5?Math.abs(Math.sin(T*10))*.12:0}
  if(P.veh==='walk'){const tx=P.x-Math.sin(P.h)*2.6+Math.cos(P.h)*1.6,tz=P.z-Math.cos(P.h)*2.6-Math.sin(P.h)*1.6;lw.x+=(tx-lw.x)*Math.min(1,dt*4);lw.z+=(tz-lw.z)*Math.min(1,dt*4);
   lukeW.position.set(lw.x,.5+Math.abs(Math.sin(T*12))*.35,lw.z);lukeW.rotation.y=P.h+(S.owned.shades&&(T%8)<2.2?Math.PI*.92:0);lukeW.userData.tail.rotation.y=Math.sin(T*25)*.9}
@@ -1062,8 +1108,8 @@ function openPanel(id){paused=true;for(const k in keys)keys[k]=false;
   $('#guideList').innerHTML=GUIDE.map(g=>S.guide[g[0]]?`<li><div><b>${esc(g[1])}</b><small>${esc(g[2])}</small></div></li>`:`<li class="lock"><div><b>???</b><small>Hint: ${esc(g[3])}</small></div></li>`).join('')}
  if(id==='pShop')renderShop();
  $('#'+id).hidden=false}
-function renderShop(){$('#shopList').innerHTML=SHOP.slice().sort((p,q)=>p.c-q.c).map(i=>`<li><div><b>${esc(i.n)}</b><small>${esc(i.d)}</small></div>${S.owned[i.id]?'<span class="tag y">Owned</span>':`<button class="buy" data-buy="${i.id}" ${S.cash<i.c?'disabled':''}>$${i.c}</button>`}</li>`).join('')}
-$('#shopList').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=SHOP.find(s=>s.id===b.dataset.buy);if(S.cash<i.c)return;S.cash-=i.c;S.owned[i.id]=1;save();updHUD();buildCart();buildSkate();rebuildLukes();honkBtn();renderShop();$('#bRide').textContent=VNAME[nextVeh()];if(typeof W!=='undefined'&&W&&W.id==='space'&&nextVeh()!=='walk')$('#bRide').textContent='Rover';if(b.dataset.buy==='walk')toast('Walking mode unlocked! Tap the Ride button until it says Walk.')});
+function renderShop(){const NEWI=new Set(['lights','antlers','shark','dino','disco','nick','lego','boom','tail','confetti','hover','gold']);$('#shopList').innerHTML=SHOP.slice().sort((p,q)=>(!!S.owned[p.id]-!!S.owned[q.id])||(NEWI.has(q.id)-NEWI.has(p.id))||p.c-q.c).map(i=>`<li><div><b>${NEWI.has(i.id)&&!S.owned[i.id]?'<span style="background:#ff3d7f;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;margin-right:6px">NEW</span>':''}${esc(i.n)}</b><small>${esc(i.d)}</small></div>${S.owned[i.id]?'<span class="tag y">Owned</span>':`<button class="buy" data-buy="${i.id}" ${S.cash<i.c?'disabled':''}>$${i.c}</button>`}</li>`).join('')}
+$('#shopList').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=SHOP.find(s=>s.id===b.dataset.buy);if(S.cash<i.c)return;S.cash-=i.c;S.owned[i.id]=1;save();updHUD();buildCart();buildSkate();rebuildLukes();honkBtn();boomBtn();renderShop();if(b.dataset.buy==='boom'){S.boomSt=1;save();boomBtn();initAudio();toast('Boombox installed! Tap the Boombox button to switch between hip hop, rock n roll and off.')}$('#bRide').textContent=VNAME[nextVeh()];if(typeof W!=='undefined'&&W&&W.id==='space'&&nextVeh()!=='walk')$('#bRide').textContent='Rover';if(b.dataset.buy==='walk')toast('Walking mode unlocked! Tap the Ride button until it says Walk.')});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{b.closest('.panel').hidden=true;paused=false}));
 $('#bMis').onclick=()=>openPanel('pMis');$('#bGuide').onclick=()=>openPanel('pGuide');$('#phone').addEventListener('click',()=>{phoneOn=0;$('#phone').classList.remove('on')});
 $('#bShop').onclick=()=>openPanel('pShop');
@@ -1082,6 +1128,7 @@ $('#pWorlds').addEventListener('click',e=>{const t=e.target.closest('[data-world
 $('#codeGo').onclick=()=>{const v=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,'');if(v==='MILLIONWORDS'){$('#codeMsg').textContent='Gift unlocked!';$('#pMis').hidden=true;openGift()}else{$('#codeMsg').textContent="That code didn't work. Check with Mom."}};
 
 $('#bHonk').onclick=honk;
+$('#bBoom').onclick=()=>{initAudio();S.boomSt=((S.boomSt??1)+1)%3;save();boomBtn();bstep=0;if(S.boomSt){const L=SONGS[S.boomSt];toast(`🎵 Now playing on the boombox: "${L[Math.floor(Math.random()*L.length)]}" (${BOOM_ST[S.boomSt]})`)}else toast('Boombox off. Luke looks relieved.')};
 $('#bSnd').textContent=S.mute?'Sound off':'Sound on';$('#bSnd').onclick=()=>{S.mute=!S.mute;save();initAudio();$('#bSnd').textContent=S.mute?'Sound off':'Sound on'};
 $('#bRide').onclick=()=>{if(mode==='city'&&!paused)setVeh(nextVeh())};
 function checkWin(){if(!S.won&&MIS.every(m=>S.done[m.id])&&S.teeth.length>=5&&NPC.every(n=>S.crew[n.id])&&(S.qi||0)>=QUEST.length){S.won=1;save();setTimeout(()=>{if(mode==='city')openPanel('pWin');else S.showWin=1},400)}}
@@ -1091,7 +1138,7 @@ function begin(){if(!player)return openPlayers();initAudio();$('#who').textConte
  if(matchMedia('(pointer:coarse)').matches)$('#touch').hidden=false;
  {const nm=player==='Jude'?'Dude':player,OP=[`Have fun out there, ${nm}. Be home for tacos.`,`Go get 'em, ${nm}. Helmet on. Love you.`,`Hi ${nm}! Luke is ready. Luke has been ready since 6am.`,`Proud of you, ${nm}. Read 20 minutes, then go save St. Augustine.`,`Have fun, ${nm}! Text me if Luke escapes. (He will.)`];phone('Mom',OP[Math.floor(Math.random()*OP.length)])}if(!S.guide.citrus){S.guide.citrus=1;save()}}
 function playAs(n){player=n;S=loadP(n);PL.last=n;if(!PL.names.includes(n))PL.names.push(n);savePL();save();
- buildCart();buildSkate();rebuildLukes();honkBtn();misLabels();updMarq();setVeh('cart');$('#bWorlds').hidden=!S.worlds;$('#bSnd').textContent=S.mute?'Sound off':'Sound on';updHUD();$('#pPlayers').hidden=true;begin()}
+ buildCart();buildSkate();rebuildLukes();honkBtn();boomBtn();misLabels();updMarq();setVeh('cart');$('#bWorlds').hidden=!S.worlds;$('#bSnd').textContent=S.mute?'Sound off':'Sound on';updHUD();$('#pPlayers').hidden=true;begin()}
 function prog(n){const d=loadP(n),m=MIS.filter(x=>d.done[x.id]).length;return `${m} of ${MIS.length} missions, $${d.cash}${d.won?', 100% complete!':''}`}
 function syncUI(){const b=$('#syncBox');b.hidden=!CL.api;if(!CL.api)return;
  $('#syncSt').textContent=!CL.setup?'Cloud saves are not switched on for this website yet.':CL.on?'Connected! Saves roam to every device that uses this code.':'Type your family code once on this device and saves follow you everywhere.';
@@ -1601,7 +1648,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   else if(toastQ.length){$('#toast').textContent=toastQ.shift();$('#toast').hidden=false;toastT=3.2}
   if(phoneOn>0){phoneOn-=dt;if(phoneOn<=0)$('#phone').classList.remove('on')}
   else if(!paused){phoneT-=dt;if(phoneT<=0){phoneT=35+Math.random()*20;const TT=W?W.texts:TEXTS;const m=TT[Math.floor(Math.random()*TT.length)];phone(m[0],m[1])}}}
- radioTick();
+ radioTick();boomTick();
  requestAnimationFrame(loop)}
 /* ================= OTHER WORLDS: Space + New Smyrna Beach ================= */
 const WORLDS={},BUILD={};let augPos=null;
@@ -1862,7 +1909,8 @@ BUILD.nsb=()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#9fdcff
  // aunts
  const AC=['#ff3d7f','#ffd35a','#14b8c4','#c77dff','#ff9b3d','#7ad36b','#ff7ad9','#2f7fe0','#ff5a5a','#00d1a0','#ffb13d','#b66dff'],AH=['#f2d16b','#3b2a1a','#8a5a2b','#c9a453','#1c1c1c','#e8d08a'];
  w.aunts=AC.map((col,i)=>{const p=person({shirt:col,hair:AH[i%AH.length],long:1,skin:i%4===3?'#c98d63':SK,dress:1,glasses:i%3===0});p.scale.setScalar(1.25);sc.add(p);const seat=[70+(i%4)*4.5,-45+Math.floor(i/4)*12];p.position.set(seat[0],.5,seat[1]);return{p,seat,x:seat[0],z:seat[1]}});
- w.auntN=wNPC(w,{id:'aunts',n:'The Aunts',x:76,z:-30,moves:1,make:n=>{},lines:["You got so TALL! Who said you could get tall?","Look at those CHEEKS!","Are you hungry? You look hungry. Have a snack.","Come here, give your favorite aunt a hug. No, I'M the favorite.","Wear sunscreen! Who has the sunscreen?","Did you grow a foot since last Beach Week?","We brought 4 coolers. One is just grapes.","Tell your mom we said hi! She's right there. Tell her anyway."]});
+ const AUNT_FEED=['Here, eat this sandwich. I made twelve.','Did you eat? Eat this. And this. Take a cookie for later.','Logan! Lawson! Eat something! You\'re wasting AWAY!','Girls, try the pasta salad. ...Just the noodles? FINE, just the noodles.','I brought grapes. And chips. And a whole ham. Who\'s hungry?','You need protein! Have a hot dog. Have two!','Lawson, sweetie, one bite. ONE bite. ...She ate a cracker! Everybody, she ate a cracker!'],AUNT_MORE=['That BLONDE hair in the sun! Like a little golden retriever!','Those blue eyes! Where did you get those blue eyes?','You got so TALL! Who said you could get tall?','Look at those CHEEKS!','Wear sunscreen! Who has the sunscreen?','Tell your mom we said hi! She\'s right there. Tell her anyway.'];
+ w.auntN=wNPC(w,{id:'aunts',n:'The Aunts',x:76,z:-30,moves:1,make:n=>{},lines:()=>w.swarm>0?['Look at that beautiful BLONDE HAIR! Like a little surfer!','Those BLUE EYES! He has the bluest eyes in the family!','Who gave you this gorgeous hair? Don\'t you EVER cut it!','Look at those big blue eyes! Heartbreaker!','You got so TALL! Who said you could get tall?','Have you eaten? He looks hungry. Somebody feed him!']:rpk([AUNT_FEED,AUNT_FEED,AUNT_MORE]),__unused:["You got so TALL! Who said you could get tall?","Look at those CHEEKS!","Are you hungry? You look hungry. Have a snack.","Come here, give your favorite aunt a hug. No, I'M the favorite.","Wear sunscreen! Who has the sunscreen?","Did you grow a foot since last Beach Week?","We brought 4 coolers. One is just grapes.","Tell your mom we said hi! She's right there. Tell her anyway."]});
  // cousins + family
  w.ll=wNPC(w,{id:'cousins',n:'Logan & Lawson',x:-34,z:-4,moves:1,talkR:9,make:n=>{const d={shirt:'#ff9ec7',hair:'#6b4a2b',long:1,skin:SK,dress:1};n.a=person(d);n.b=person(Object.assign({},d,{scale:.6}));n.a.scale.setScalar(1.25);n.a.position.x=-.9;n.b.position.x=.9;n.g.add(n.a,n.b)},lines:["Beach Week! We're with YOU all week, Jude. That's the rule.","Lawson: I only eat plain noodles at the beach. And at home.","We made up a beach dance. It's called The Sand Crab. 🦀","Logan: no green stuff on my pizza. NO GREEN STUFF.","Lawson: is the ocean salty?? Gross. I'm going in anyway.","🏖️💃💃🦀✨ follow us!!"]});
  w.ll.lab.far=200;w.ll.cdBase=16;
@@ -1902,6 +1950,9 @@ BUILD.nsb=()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#9fdcff
   if(!w.lukeHere&&w.swarm<=0){w.kt-=dt;if(w.kt<=0&&!w.kl.visible){w.kl.visible=true;w.klLab.off=false;w.kx=P.x+Math.sin(P.h)*30;w.kz=clamp(P.z+Math.cos(P.h)*30,-100,130);w.kx=clamp(w.kx,-140,90);toast('Wait. WAIT. Is that... LUKE?!');phone('Mom','The kennel just called. Luke is GONE. Please tell me he is not in New Smyrna.')}
    if(w.kl.visible){w.kx+=Math.sin(T*1.3)*dt*6;w.kz+=Math.cos(T*.9)*dt*6;w.klLab.p[0]=w.kx;w.klLab.p[2]=w.kz;
     if(Math.hypot(w.kx-P.x,w.kz-P.z)<4.5){w.lukeHere=true;w.kl.visible=false;w.klLab.off=true;setLukeVis(true);S.cash+=10;save();updHUD();toast('LUKE! He followed you ALL the way to New Smyrna. +$10');setTimeout(()=>phone('Mom','He is HERE?! Fine. He can stay. He is Beach Week Luke now. 🐶🏖️'),1500)}}}
+  // aunts keep feeding everybody
+  w.feedCd=(w.feedCd??15)-dt;if(w.feedCd<=0&&w.swarm<=0&&Math.hypot(76-P.x,-30-P.z)<22){w.feedCd=22;const F=['a turkey sandwich','a cookie the size of your head','a bag of grapes','a hot dog. And another hot dog','a slice of watermelon','a brownie wrapped in a napkin','pasta salad on a paper plate','a juice box and three granola bars'];
+   toast(`An aunt just handed you ${rpk(F)}. You did not ask for this.`);setTimeout(()=>wSay(w.ll,rpk(['Logan: I\'m not eating that. Is it beige? I only eat beige food.','Lawson: they keep giving me food. I just hide it in my towel.','Logan: no thank you. NO THANK YOU. ...ok fine, one chip.','Lawson: is there a plain one? Like plain plain?'])),1600)}
   // roosters
   for(const r of w.roost){r.t-=dt;r.cd-=dt;if(r.t<=0){r.t=1.5+Math.random()*3;r.tx=clamp(r.x+(Math.random()-.5)*20,-70,45);r.tz=clamp(r.z+(Math.random()-.5)*8,-7,7)}
    const d=Math.hypot(r.x-P.x,r.z-P.z);
