@@ -1765,7 +1765,7 @@ BUILD.space=()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#0705
  w.dax=wNPC(w,{id:'dax',n:'Dax',x:0,z:0,moves:1,o:{shirt:'#98002e',hair:'#3b2a1a',skin:SK,trunks:'#111111',band:1},lines:["Moon lap 12! Each lap is like 3 steps up here!","Heat would win on the Moon too. Write it down.","I'm not bouncing. I'm RUNNING. It just looks like bouncing.","Bet I can lap the crater faster than you. GO!"]});
  w.misExtra=()=>`<li><div><b>Catch floating Luke</b><small>Low gravity + Luke = chaos. Drive under him!</small></div><span class="tag">Caught ${S.spaceLuke||0}</span></li>`;
  w.texts=[["Mom","Mission Control here. How is the Moon? Is Luke wearing his helmet?"],["Dad","Moon fact: a basketball would fall 6x slower up there. Nick Anderson's free throws would still go in."],["Margaux","Draw me a picture of Earth from up there. Not a bad one."],["Logan","MOON!!! 🌙🚀✨✨ is it cold 🥶 bring back a rock 🪨💖"],["Clay","Remember: the rocket's big red button is NOT the radio button."],["Mom","Did you read for your AR goal yet? Books are allowed in space."],["Dax","Bet I can run around the Moon faster than you. 🏃‍♂️💨 Heat in 5."],["Dad","Orlando Magic in space. Think about it. The ORLANDO MAGIC. In SPACE."],["Graham","Moon gym is the best gym. Spot me."],["Mom","Love you to the Moon and back. Which is where you are."]];
- w.enter=()=>{w.helms.forEach(h=>h.visible=true);$('#bRide').textContent=nextVeh()==='walk'?VNAME.walk:'Rover';toast('Welcome to Moon Base Jude! Your golf cart is now a MOON ROVER. Low gravity: tap GO or Space to moon-hop.');setTimeout(()=>phone('Mom','Mission Control to Jude: you have landed. Keep Luke buckled. He WILL float away.'),2500)};
+ w.enter=()=>{w.helms.forEach(h=>h.visible=true);$('#bRide').textContent=nextVeh()==='walk'?VNAME.walk:'Rover';toast('Welcome to Moon Base Jude! Your golf cart is now a MOON ROVER. Low gravity: tap GO or Space to moon-hop.');setTimeout(()=>{if(W===w)phone('Mom','Mission Control to Jude: you have landed. Keep Luke buckled. He WILL float away.')},2500)};
  w.complete=()=>{toast('Every Moon mission done! +$50 space bonus');phone('Mom','Every Moon Base mission complete! Come home, Space Dude. It is tacos.')};
  w.update=dt=>{
   if(!w.flying){w.lukeT-=dt;if(w.lukeT<=0&&!near){w.flying=true;const a=Math.random()*Math.PI*2,r=25+Math.random()*60;w.fx=clamp(P.x+Math.cos(a)*r,-120,120);w.fz=clamp(P.z+Math.sin(a)*r,-120,120);w.fl.visible=true;w.flLab.off=false;setLukeVis(false);toast('Luke unbuckled himself. Luke is FLOATING AWAY!');phone('Mom','Is Luke... floating? Go get him!!')}}
@@ -1779,7 +1779,7 @@ BUILD.space=()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#0705
   const dx=w.dax,a=T*.55;dx.g.position.set(dx.x,.5+Math.abs(Math.sin(T*3))*2.2,dx.z);dx.g.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));
   const co=w.npcs.find(n=>n.id==='cousins');for(const p of[co.a,co.b]){p.position.y=1+Math.sin(T*2+(p===co.b?1:0))*.8;p.rotation.y+=dt*(p===co.b?2:1.2)}};
  w.mapDraw=(X,Y,s,H)=>{mx.fillStyle='#120a2e';mx.fillRect(0,0,H,H);mx.beginPath();mx.arc(X(0),Y(0),146*s,0,7);mx.fillStyle='#8f8e9b';mx.fill();mx.fillStyle='#6f6e7c';for(const [x,z,r] of CR){mx.beginPath();mx.arc(X(x),Y(z),r*s,0,7);mx.fill()}mx.fillStyle='#dff4ff';mx.beginPath();mx.arc(X(0),Y(30),9*s,0,7);mx.fill()};
- w.mapExtra=(X,Y)=>{mx.fillStyle='#c0392b';for(const r of w.roost){mx.fillRect(X(r.x)-2,Y(r.z)-2,4,4)}if(w.flying){mx.beginPath();mx.arc(X(w.fx),Y(w.fz),7+Math.sin(T*8)*3,0,7);mx.fillStyle='#ff9b3d';mx.fill();mx.lineWidth=3;mx.strokeStyle='#fff';mx.stroke()}};
+ w.mapExtra=(X,Y)=>{if(w.flying){mx.beginPath();mx.arc(X(w.fx),Y(w.fz),7+Math.sin(T*8)*3,0,7);mx.fillStyle='#ff9b3d';mx.fill();mx.lineWidth=3;mx.strokeStyle='#fff';mx.stroke()}};
  w.leave=()=>{w.helms.forEach(h=>h.visible=false);w.my.rv.visible=false;cart.visible=P.veh==='cart';skate.visible=P.veh==='skate';$('#bRide').textContent=VNAME[nextVeh()];w.flying=false;w.fl.visible=false;w.flLab.off=true;w.lukeT=35};
  return w};
 
@@ -1932,7 +1932,7 @@ BUILD.nsb=()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#9fdcff
  const TREATS=['a chocolate chip ice cream sandwich','a sundae with extra sprinkles','a root beer float','a rocket popsicle','a scoop between two cookies','a cup of cookies & cream'];
  w.enter=()=>{if(!S.nsbHug){S.nsbHug=1;save();w.swarm=7;w.hugs=0;w.hugT=0;toast('Welcome to New Smyrna Beach! Oh no... it\'s THE AUNTS.')}else{w.swarm=2.5;w.hugs=0;w.hugT=0;toast('The aunts spotted you again!')}
   w.lukeHere=false;w.kt=18+Math.random()*10;w.kl.visible=false;w.klLab.off=true;setLukeVis(false);
-  setTimeout(()=>phone('Mom','Welcome to Beach Week! Luke is at the kennel, so no dog chaos this week. 😌'),3000)};
+  setTimeout(()=>{if(W===w)phone('Mom','Welcome to Beach Week! Luke is at the kennel, so no dog chaos this week. 😌')},3000)};
  w.leave=()=>{setLukeVis(true);w.kl.visible=false;w.klLab.off=true;w.swarm=0;for(const a of w.aunts){a.x=a.seat[0];a.z=a.seat[1]}};
  w.complete=()=>{toast('Every Beach Week mission done! +$50');phone('Mom','Best. Beach Week. Ever. Every aunt is crying happy tears.')};
  const LL={x:-34,z:-4};
@@ -1985,7 +1985,7 @@ BUILD.nsb=()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#9fdcff
  w.mapDraw=(X,Y,s,H)=>{mx.fillStyle='#19a9ba';mx.fillRect(0,0,H,H);mx.fillStyle='#a3c97a';mx.fillRect(X(-150),Y(-118),X(57)-X(-150),Y(150)-Y(-118));mx.fillStyle='#f3dca8';mx.fillRect(X(57),Y(-118),X(98)-X(57),Y(150)-Y(-118));
   mx.fillStyle='#5a5468';mx.fillRect(X(-145),Y(-4.5),X(95)-X(-145),9*s);for(const x of[56,-60,-110])mx.fillRect(X(x)-4.5*s,Y(-116),9*s,Y(146)-Y(-116));mx.fillRect(X(-150),Y(-84.5),X(90)-X(-150),9*s);mx.fillRect(X(-115),Y(85.5),X(55)-X(-115),9*s);
   mx.fillStyle='#8a8278';mx.fillRect(X(79),Y(-150),6*s,Y(-115)-Y(-150));mx.fillStyle='#ffffff';mx.fillRect(X(-97),Y(37.5),18*s,13*s)};
- w.mapExtra=(X,Y)=>{if(w.tr.on){mx.beginPath();mx.arc(X(w.tr.x),Y(w.tr.z),7,0,7);mx.fillStyle='#9fd8ff';mx.fill();mx.lineWidth=3;mx.strokeStyle='#fff';mx.stroke()}
+ w.mapExtra=(X,Y)=>{mx.fillStyle='#c0392b';for(const r of w.roost){mx.fillRect(X(r.x)-2,Y(r.z)-2,4,4)}if(w.tr.on){mx.beginPath();mx.arc(X(w.tr.x),Y(w.tr.z),7,0,7);mx.fillStyle='#9fd8ff';mx.fill();mx.lineWidth=3;mx.strokeStyle='#fff';mx.stroke()}
   if(w.kl.visible){mx.beginPath();mx.arc(X(w.kx),Y(w.kz),7+Math.sin(T*8)*3,0,7);mx.fillStyle='#ff9b3d';mx.fill();mx.lineWidth=3;mx.strokeStyle='#fff';mx.stroke()}};
  return w};
 
