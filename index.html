@@ -464,9 +464,33 @@ box(22,1,140,'#a3c97a',40,0,-270);box(10,.06,140,road,40,.52,-270);for(let z=-33
 for(let i=-2;i<=2;i++){const b=box(1.8,.9,.5,i%2?'#ffffff':'#ff7a1a',40+i*1.9,1.2,-189);cyl(.08,.08,1,'#ddd',40+i*1.9,.6,-189,null,6)}
 cyl(.12,.12,6,'#666666',34,3.5,-186,null,6);cyl(.12,.12,6,'#666666',46,3.5,-186,null,6);
 {const c2=document.createElement('canvas');c2.width=512;c2.height=256;const x=c2.getContext('2d');x.fillStyle='#1f6b3a';x.fillRect(0,0,512,256);x.strokeStyle='#fff';x.lineWidth=8;x.strokeRect(10,10,492,236);x.fillStyle='#fff';x.textAlign='center';
- x.font='800 54px Rubik,sans-serif';x.fillText('COMING SOON...',256,95);x.font='700 46px Rubik,sans-serif';x.fillText('New Smyrna Beach',256,165);x.font='700 40px Rubik,sans-serif';x.fillText('road ↓',256,220);
+ x.font='800 50px Rubik,sans-serif';x.fillText('NEW SMYRNA BEACH',256,95);x.font='700 40px Rubik,sans-serif';x.fillText('Beach Week this way!',256,160);x.font='700 36px Rubik,sans-serif';x.fillText('Drive up + tap GO ↓',256,218);
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(12,6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c2),side:THREE.DoubleSide}));sg.position.set(40,7.5,-186);scene.add(sg)}
 addOb(40,-189,6,.6);
+
+/* World portals: NSB road sign, NASA rocket station, airport */
+const PORTALS=[{id:'nsb',x:40,z:-182,r:9,n:'Drive to New Smyrna Beach'},{id:'space',x:100,z:138,r:10,n:'Blast off to the Moon'},{id:'rain',x:-150,z:132,r:10,n:'Fly to the Amazon'}];
+let nearPortal=null,portalBusy=false;
+const nasaRocket=new THREE.Group();
+{const X=100,Z=150;box(24,.4,24,'#9a9aa0',X,.7,Z);box(3,30,3,'#c0392b',X+8,15,Z);for(let y=4;y<30;y+=4)box(6,.3,.4,'#c0392b',X+5,y,Z);
+ cyl(2.4,2.4,20,'#f4f4f4',0,12,0,nasaRocket,16);box(4.9,1.4,4.9,'#111111',0,8,0,nasaRocket);box(4.9,1.4,4.9,'#111111',0,17,0,nasaRocket);
+ {const n=new THREE.Mesh(new THREE.ConeGeometry(2.4,6,16),mat('#f4f4f4'));n.position.y=25;nasaRocket.add(n)}
+ for(const a of[0,Math.PI/2,Math.PI,Math.PI*1.5]){const f=box(.3,5,2.6,'#2f5fb8',Math.cos(a)*2.5,3.5,Math.sin(a)*2.5,nasaRocket);f.rotation.y=-a}
+ nasaRocket.userData.fl=new THREE.Mesh(new THREE.ConeGeometry(1.8,6,12),new THREE.MeshBasicMaterial({color:'#ffb13d'}));nasaRocket.userData.fl.rotation.x=Math.PI;nasaRocket.userData.fl.position.y=-1;nasaRocket.userData.fl.visible=false;nasaRocket.add(nasaRocket.userData.fl);
+ nasaRocket.position.set(X,1,Z);scene.add(nasaRocket);addOb(X,Z,6,6);
+ box(14,5,6,'#e8e8ee',X-2,2.5,Z+17);box(14.2,1,6.2,'#2f5fb8',X-2,5.3,Z+17);addOb(X-2,Z+17,7,3);
+ setTimeout(()=>label('NASA Rocket Station',[X,34,Z],'door',420),0);}
+{const X=-150,Z=150;box(80,.12,10,'#3a3a44',X,.56,Z+18);for(let x=-36;x<=36;x+=8)box(4,.06,.6,'#ffffff',X+x,.64,Z+18);
+ box(22,7,10,'#f0e6d2',X,3.5,Z);box(22.4,.8,10.4,'#14b8c4',X,7.3,Z);for(const x of[-8,-4,0,4,8])box(2.6,3,.12,'#9fc6d8',X+x,3.2,Z-5.05);addOb(X,Z,11,5);
+ cyl(1.2,1.5,14,'#e8e8ee',X+15,7,Z+2,null,10);cyl(2.6,2.6,3,'#9fc6d8',X+15,15.5,Z+2,null,10);addOb(X+15,Z+2,2,2);
+ const pl=new THREE.Group();cyl(1.1,1.1,12,'#ffffff',0,2.2,0,pl,12).rotation.x=Math.PI/2;{const n=new THREE.Mesh(new THREE.SphereGeometry(1.1,12,8),mat('#ffffff'));n.position.set(0,2.2,6);pl.add(n)}
+ box(16,.3,2.6,'#14b8c4',0,2.2,.5,pl);box(6,.25,1.6,'#14b8c4',0,2.4,-5.4,pl);box(.25,3,2,'#ff3d7f',0,3.8,-5.4,pl);for(const x of[-3.5,3.5])cyl(.6,.6,2,'#888',x,1.6,1.2,pl,10).rotation.x=Math.PI/2;
+ pl.position.set(X-14,0,Z+18);pl.rotation.y=Math.PI/2;scene.add(pl);addOb(X-14,Z+18,6,8);
+ setTimeout(()=>label('St. Augustine Airport: flights to the Amazon',[X,12,Z],'door',420),0);}
+function usePortal(p){if(portalBusy)return;if(!S.worlds){toast('This one is locked! Finish everything in St. Augustine to open it.');return}
+ if(p.id==='nsb'){toast('Road trip! Next stop: Beach Week.');goWorld('nsb')}
+ else if(p.id==='rain'){toast('✈️ Wheels up! Next stop: the Amazon.');if(window.RF)window.RF.start()}
+ else{portalBusy=true;paused=true;toast('3... 2... 1... LIFTOFF! 🚀');const fl=nasaRocket.userData.fl;fl.visible=true;let k=0;const iv=setInterval(()=>{k++;nasaRocket.position.y=1+k*k*.08;camera.lookAt(nasaRocket.position);if(k>=30){clearInterval(iv);fl.visible=false;nasaRocket.position.y=1;portalBusy=false;paused=false;goWorld('space')}},50)}}
 
 /* DJ & Lindsey Real Estate office + marquee (Anastasia Blvd) */
 const OFX=74,OFZ=-17;
@@ -515,7 +539,7 @@ const roofs=['#c0533a','#b04a32','#d46a42'];
 function house(x,z,w,d,h){if(onRDS(x,z,Math.max(w,d)/2+1))return;box(w,h,d,pick(walls),x,h/2+.5,z);const s=Math.max(w,d);const r=new THREE.Mesh(new THREE.ConeGeometry(s*.78,h*.4+1.4,4),mat(pick(roofs)));r.rotation.y=Math.PI/4;r.scale.set(w/s,1,d/s);add(r,x,h+.5+(h*.4+1.4)/2,z);addOb(x,z,w/2,d/2)}
 const leafG=new THREE.BoxGeometry(4.6,.15,1.1);
 const onRoad=(x,z)=>onRDS(x,z,3)||(Math.abs(z)<8&&x<103)||Math.abs(x+55)<8||Math.abs(x-40)<8||(Math.abs(z-60)<7&&x>36&&x<103)||(Math.abs(x+100)<7&&z>-38&&z<67);
-function palm(x,z,h){if(onRoad(x,z))return;h=h||7+rnd()*4;const g=new THREE.Group();const t=cyl(.32,.5,h,'#8a6a48',0,h/2,0,g,7);for(let i=0;i<6;i++){const l=new THREE.Mesh(leafG,mat(i%2?'#2f8f4e':'#3aa45a'));const a=i/6*Math.PI*2;l.position.set(Math.cos(a)*2,h-.4,Math.sin(a)*2);l.rotation.y=-a;l.rotation.z=-.45;g.add(l)}g.position.set(x,.5,z);g.rotation.z=(rnd()-.5)*.15;scene.add(g)}
+function palm(x,z,h){if(onRoad(x,z))return;h=h||7+rnd()*4;if(Math.hypot(x-100,z-150)<24||Math.hypot(x+150,z-150)<30)return;const g=new THREE.Group();const t=cyl(.32,.5,h,'#8a6a48',0,h/2,0,g,7);for(let i=0;i<6;i++){const l=new THREE.Mesh(leafG,mat(i%2?'#2f8f4e':'#3aa45a'));const a=i/6*Math.PI*2;l.position.set(Math.cos(a)*2,h-.4,Math.sin(a)*2);l.rotation.y=-a;l.rotation.z=-.45;g.add(l)}g.position.set(x,.5,z);g.rotation.z=(rnd()-.5)*.15;scene.add(g)}
 const inR=(x,z,a,b,c,d)=>x>a&&x<b&&z>c&&z<d;
 for(let x=-185;x<=-40;x+=17)for(let z=-185;z<=185;z+=17){
  if(Math.abs(z)<12||Math.abs(x+55)<9)continue;
@@ -835,7 +859,8 @@ function updateCity(dt){
  near=null;for(const m of(W?W.mis:MIS))if(Math.hypot(m.x-P.x,m.z-P.z)<6)near=m;
  nearDoor=null;if(!near&&!W)for(const d of DOORS)if(Math.hypot(d.x-P.x,d.z-P.z)<4.8)nearDoor=d;
  nearSign=!W&&!near&&!nearDoor&&Math.hypot(MQ.x-P.x,MQ.z+2.5-P.z)<7;
- const pr=$('#prompt');if(near){pr.hidden=false;pr.textContent='Press E or tap GO: '+near.n}else if(nearDoor){pr.hidden=false;pr.textContent='Press E or tap GO: Go inside '+nearDoor.n}else if(nearSign){pr.hidden=false;pr.textContent='Press E or tap GO: Change the marquee'}else pr.hidden=true;
+ nearPortal=null;if(!W&&!near&&!nearDoor&&!nearSign)for(const q of PORTALS)if(Math.hypot(q.x-P.x,q.z-P.z)<q.r)nearPortal=q;
+ const pr=$('#prompt');if(near){pr.hidden=false;pr.textContent='Press E or tap GO: '+near.n}else if(nearDoor){pr.hidden=false;pr.textContent='Press E or tap GO: Go inside '+nearDoor.n}else if(nearSign){pr.hidden=false;pr.textContent='Press E or tap GO: Change the marquee'}else if(nearPortal){pr.hidden=false;pr.textContent=S.worlds?'Press E or tap GO: '+nearPortal.n:'Locked: finish St. Augustine to open'}else pr.hidden=true;
  if(W){updWorld(dt);return}
  TEETH.forEach(([x,z],i)=>{if(!S.teeth.includes(i)&&Math.hypot(x-P.x,z-P.z)<3.6){S.teeth.push(i);S.cash+=5;save();updHUD();toast(`Shark tooth found! ${S.teeth.length} of 5 (+$5)`);if(S.teeth.length>=5)unlock('meg');checkWin()}});
  if(Math.hypot(P.x-manatee.position.x,P.z-manatee.position.z)<16)unlock('manatee');
@@ -1016,7 +1041,7 @@ $('#marqNo').onclick=()=>{$('#pMarq').hidden=true;paused=false};
 $('#marqGo').onclick=()=>{if(!marqCheck())return;S.marquee=$('#marqIn').value.toUpperCase();save();updMarq();$('#pMarq').hidden=true;paused=false;toast('Marquee updated! Everybody driving by is reading it.');
  if(Math.random()<.7)setTimeout(()=>phone('Mom',['I just drove past the office. Did you change the sign?!','Saw the marquee. Five stars. No notes.','The sign is going viral on the neighborhood Facebook page.'][Math.floor(Math.random()*3)]),2500)};
 
-function tryAction(){if(mode==='city'&&!paused){if(near)startMini(near.id);else if(nearDoor)startMini(nearDoor.id);else if(nearSign)openMarq();else ollie()}}
+function tryAction(){if(mode==='city'&&!paused){if(near)startMini(near.id);else if(nearDoor)startMini(nearDoor.id);else if(nearSign)openMarq();else if(nearPortal)usePortal(nearPortal);else ollie()}}
 
 /* ---------- camera + world animation ---------- */
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
@@ -1672,7 +1697,7 @@ function goWorld(id){if(id===curWorld)return;for(const k in hist)delete hist[k];
  W=id==='aug'?null:(WORLDS[id]||(WORLDS[id]=BUILD[id]()));curWorld=id;
  const tg=W?W.scene:scene;for(const o of[cart,walkG,lukeW,skate,...bubbles])tg.add(o);
  setLukeVis(true);
- const st=W?W.start:(augPos||{x:-60,z:0,h:Math.PI/2});P.x=st.x;P.z=st.z;P.h=st.h;P.v=0;P.jy=0;P.jv=0;near=null;nearDoor=null;nearSign=false;
+ const st=W?W.start:(augPos||{x:-60,z:0,h:Math.PI/2});P.x=st.x;P.z=st.z;P.h=st.h;P.v=0;P.jy=0;P.jv=0;near=null;nearDoor=null;nearSign=false;nearPortal=null;
  for(const k in keys)keys[k]=false;$('#prompt').hidden=true;$('#qHud').hidden=!!W;
  camera.position.set(P.x-Math.sin(P.h)*15,9,P.z-Math.cos(P.h)*15);
  if(W){if(W.enter)W.enter()}else toast('Back home in St. Augustine!');
